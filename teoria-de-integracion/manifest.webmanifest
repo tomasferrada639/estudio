@@ -1,0 +1,30 @@
+{
+ "name": "Taller de teoría de integración",
+ "short_name": "Integración",
+ "description": "Curso de teoría de la medida e integración en 16 semanas, utilizable sin conexión",
+ "lang": "es-CL",
+ "id": "./",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#00333b",
+ "theme_color": "#00333b",
+ "icons": [
+  {
+   "src": "icono-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icono-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "icono-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
