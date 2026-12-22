@@ -3,7 +3,6 @@
  "short_name": "Taller FEM",
  "description": "Curso de elementos finitos en 10 días, utilizable sin conexión",
  "lang": "es-CL",
- "id": "./",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",

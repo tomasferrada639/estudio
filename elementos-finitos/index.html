@@ -229,9 +229,13 @@ const SINRED = (() => {
   return {
     obrero() { u ||= URL.createObjectURL(new Blob([texto('mp-codigo')], { type: 'text/javascript' })); return new Worker(u); },
     wasm() { if (!w) { const s = atob(texto('mp-wasm').trim()); w = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) w[i] = s.charCodeAt(i); } return w; },
-    lista: 'serviceWorker' in navigator && location.protocol.startsWith('http') ? navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready).then(() => true).catch(() => false) : Promise.resolve(false)
+    lista: 'serviceWorker' in navigator && location.protocol.startsWith('http') ? navigator.serviceWorker.register('sw.js').then(r => { if (navigator.serviceWorker.controller) r.update().catch(() => {}); return navigator.serviceWorker.ready; }).then(() => true).catch(() => false) : Promise.resolve(false),
+    oferta: null, avisa() { }
   };
-})();</script>
+})();
+// El navegador ofrece la instalación con este evento, y el botón del inicio la usa cuando corresponde
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); SINRED.oferta = e; SINRED.avisa(); });
+addEventListener('appinstalled', () => { SINRED.oferta = null; SINRED.avisa(); });</script>
 <script>const R = String.raw; const FEM = { dias: {}, dia(n, d) { this.dias[n] = { n, ...d }; }, teo: {}, teoria(n, t) { this.teo[n] = t; } };</script>
 <script>FEM.dia(1, {
   titulo: 'Leyes de conservación y el problema de Poisson',
@@ -2987,7 +2991,7 @@ const Labs = (() => {
     const pos = ev => { const r = cv.getBoundingClientRect(); foco = cv.inv(ev.clientX - r.left, ev.clientY - r.top); if (quieto()) { for (let i = 0; i < 12; i++) paso(); pinta(); } };
     cv.addEventListener('pointerdown', ev => { pos(ev); }); cv.addEventListener('pointermove', ev => { if (foco && (ev.buttons || ev.pointerType === 'touch')) pos(ev); }); ['pointerup', 'pointercancel', 'pointerleave'].forEach(k => cv.addEventListener(k, () => { foco = null; }));
     for (let i = 0; i < 70; i++) paso(); pinta(); new ResizeObserver(pinta).observe(cv);
-    if (!quieto()) { let q = 0; const b = bucle(cv, () => { const r = cv.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) return; if (q++ % 2 === 0) { paso(); pinta(); } }); b.ir(); }
+    if (!quieto()) { let q = 0; const b = bucle(cv, () => { const r = cv.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) return; if (q++ % 2 === 0) { paso(); pinta(); } }); setTimeout(() => b.ir(), 2500); }
   };
   return L;
 })();
@@ -3336,6 +3340,8 @@ Debe haber una entrada por idea y en el mismo orden. Si usas LaTeX, duplica cada
       <section class="banda campo"><h2>Programa del curso</h2><ol class="prog">${Object.values(D).map(d => `<li><a href="#dia-${d.n}"><b class="num">${d.n}</b><span class="tit">${esc(d.titulo)}</span><span class="segm" aria-label="${cuantas(d.n)} de ${NE} estaciones">${EST.map(e => `<i class="${hecha(d.n, e[0]) ? 'on' : ''}"></i>`).join('')}</span></a><ul>${Teoria.titulos(d.n).map(t => `<li>${T(t)}</li>`).join('')}</ul></li>`).join('')}</ol></section>
       <section class="banda"><h2>Distribución de cada día, 3 horas</h2><table class="ruta"><tbody>${EST.map((e, i) => `<tr><th scope="row">${e[1]}</th><td class="min">${e[2]} min</td><td>${['Definiciones y resultados de días anteriores', 'Definiciones, teoremas con demostración, experimentos y ejercicios resueltos', 'Reconstrucción de las demostraciones del capítulo', 'Python en la página, con pruebas automáticas', 'Cálculos con datos aleatorios de todos los días cursados', 'Respuesta escrita, con autoevaluación'][i]}</td></tr>`).join('')}</tbody></table><p class="nota" id="donde"></p></section>`;
       const p = $('#donde'), S = 'El avance se guarda sólo en este dispositivo.'; p.textContent = S; SINRED.lista.then(v => { if (v && p.isConnected) p.textContent = S + ' La aplicación ya está disponible sin conexión.'; });
+      const ins = nodo('<div><h2 class="sep">Instalación</h2><p>La aplicación instalada abre con su propio ícono y en su propia ventana, con o sin conexión.</p><div class="fila"></div></div>'), vi = () => { ins.hidden = !SINRED.oferta; }; p.parentNode.append(ins); vi(); SINRED.avisa = vi;
+      G.boton($('.fila', ins), 'Instalar la aplicación', async () => { const o = SINRED.oferta; if (!o) return; o.prompt(); const r = await o.userChoice; if (r.outcome === 'accepted') { SINRED.oferta = null; vi(); } }, 'pri');
       const cp = nodo('<h2 class="sep">Copia del avance</h2><p>La copia es un archivo que permite trasladar el avance a otro dispositivo o recuperarlo. Al restaurarla se conserva lo más reciente de cada actividad.</p><div class="fila"></div><p class="nota" aria-live="polite"></p>'), fi = $('.fila', cp), av = $('.nota', cp); p.parentNode.append(cp);
       G.boton(fi, 'Guardar copia', async () => { const f = new File([JSON.stringify({ taller: 1, fecha: new Date().toISOString(), datos: E.D })], `avance-taller-${new Date().toISOString().slice(0, 10)}.json`, { type: 'application/json' }); if (matchMedia('(pointer:coarse)').matches && navigator.canShare?.({ files: [f] })) { try { await navigator.share({ files: [f] }); return; } catch (e) { if (e.name === 'AbortError') return; } } const l = document.createElement('a'); l.href = URL.createObjectURL(f); l.download = f.name; document.body.append(l); l.click(); l.remove(); av.textContent = `Se guardó ${f.name} en las descargas.`; });
       const en = document.createElement('input'); en.type = 'file'; en.accept = '.json,application/json'; en.hidden = true; cp.append(en); G.boton(fi, 'Restaurar copia', () => en.click());
