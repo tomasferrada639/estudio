@@ -1,5 +1,5 @@
 // Guarda la aplicación completa en el dispositivo y la abre desde ahí. Si hay red, busca una versión nueva para la próxima vez
-const V = 'teoria-de-integracion-23e004304d', B = ['./', 'manifest.webmanifest', 'icono-180.png', 'icono-192.png', 'icono-512.png'];
+const V = 'teoria-de-integracion-6b6b8a0f48', B = ['./', 'manifest.webmanifest', 'icono-180.png', 'icono-192.png', 'icono-512.png'];
 addEventListener('install', e => e.waitUntil(caches.open(V).then(c => c.addAll(B.map(u => new Request(u, { cache: 'reload' })))).then(() => skipWaiting())));
 addEventListener('activate', e => e.waitUntil(caches.keys().then(l => Promise.all(l.filter(k => k !== V && k.startsWith('teoria-de-integracion-')).map(k => caches.delete(k)))).then(() => clients.claim())));
 addEventListener('fetch', e => {
