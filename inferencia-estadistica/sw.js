@@ -1,5 +1,5 @@
 // Guarda la aplicación completa en el dispositivo y la abre desde ahí. Si hay red, busca una versión nueva para la próxima vez
-const V = 'inferencia-estadistica-9ca4b1355c', B = ['./', 'manifest.webmanifest', 'icono-180.png', 'icono-192.png', 'icono-512.png'];
+const V = 'inferencia-estadistica-39881ebd5c', B = ['./', 'manifest.webmanifest', 'icono-180.png', 'icono-192.png', 'icono-512.png'];
 addEventListener('install', e => e.waitUntil(caches.open(V).then(c => c.addAll(B.map(u => new Request(u, { cache: 'reload' })))).then(() => skipWaiting())));
 addEventListener('activate', e => e.waitUntil(caches.keys().then(l => Promise.all(l.filter(k => k !== V && k.startsWith('inferencia-estadistica-')).map(k => caches.delete(k)))).then(() => clients.claim())));
 addEventListener('fetch', e => {

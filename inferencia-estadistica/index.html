@@ -181,6 +181,11 @@ h1,h2,h3,h4,button,.boton,.barra,.est,.segm,.meta,.mandos,.lect,.graf,.rot b,.ns
 .modosg label{display:flex;gap:12px;font-weight:500;cursor:pointer;align-items:flex-start}.concl{list-style:none;padding:0;margin-top:18px;display:grid;gap:8px;max-width:760px}.concl li{padding:12px 16px;border-radius:8px;background:var(--fondo)}.concl .si{box-shadow:inset 0 0 0 1.5px var(--ok)}.concl .si b{color:var(--ok)}.concl .no{color:var(--suave)}.concl b{display:block;font-family:"Schibsted Grotesk",sans-serif;font-size:15px}
 #niveles svg{cursor:default}
 .dat{font-variant-numeric:tabular-nums}
+
+/* Programas dentro de la teoría */
+.progr{margin:1.2em 0 1.4em}.progr figcaption{font-size:15.5px;line-height:1.5;color:var(--suave);margin:0 0 7px}
+.progr pre{background:light-dark(#f4f5f9,#14172b);border:1px solid var(--linea);border-radius:9px;padding:13px 15px;margin:0;overflow-x:auto;white-space:pre;tab-size:4;font:14px/1.55 var(--mono);color:var(--tinta)}
+@media (max-width:560px){.progr pre{font-size:12.5px;padding:12px}}
 </style>
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#190a13" media="(prefers-color-scheme:dark)">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icono-192.png"><link rel="apple-touch-icon" href="icono-180.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Inferencia">
@@ -5556,6 +5561,418 @@ luego el intervalo contiene a $\mu\pm\sigma z_{(1-p)/2}$, que tiene probabilidad
 *Parte 4.* El error cuadrático es $\frac{h^4}{36}f''(x)^2+\frac{f(x)}{2nh}$. Al derivar, $h^5=\frac{9f(x)}{2nf''(x)^2}$, es decir, $h\sim n^{-1/5}$ si $f''(x)\ne0$, con error de orden $n^{-4/5}$.`, crit: [[2, 'Banda y paso a la mediana'], [1, 'Valores y explicación'], [2, 'Momentos exactos y desarrollo'], [1, 'Ventana óptima']] }
   ] }
 });</script>
+<script>// Ampliaciones de la teoría y de los ejercicios. Se suman a las semanas ya definidas sin alterar lo anterior
+TI.agrega = (n, tras, t) => { const p = TI.teo[n].split(/^(?=# )/m), i = p.findIndex(s => s.startsWith(`# ${tras}\n`)); if (i < 0) throw Error(`No existe la sección ${tras}`); p.splice(i + 1, 0, t.trim() + '\n\n'); p[i] = p[i].trimEnd() + '\n\n'; TI.teo[n] = p.join(''); };
+TI.amplia = (n, d) => { const s = TI.sem[n]; for (const k of ['tarjetas', 'vf', 'guia', 'deriv', 'explica']) if (d[k]) s[k].push(...d[k]); if (d.cambia) Object.assign(s.guia, d.cambia); if (d.min) s.min = d.min; };
+TI.agrega(1, 'Qué es un problema de inferencia', R`
+# Identificabilidad
+Antes de estimar un parámetro conviene preguntarse si los datos pueden, al menos en principio, revelarlo.
+
+:::ej[noident] Un modelo que no es identificable
+Si $X_i\sim N(\alpha+\beta,1)$ con $\theta=(\alpha,\beta)\in\mathbb R^2$, los parámetros $(1,2)$ y $(0,3)$ producen la misma distribución. Ninguna cantidad de datos permite distinguirlos, y sólo tiene sentido estimar $\alpha+\beta$. El remedio es imponer una condición adicional, como $\beta=0$, o cambiar de parámetro. El mismo problema aparece en el análisis de varianza de la semana 13, donde $\mu_i=\mu+\tau_i$ requiere una restricción sobre los efectos $\tau_i$, y en la regresión, cuando una columna de la matriz de diseño es combinación lineal de las otras.
+:::
+`);
+TI.amplia(1, { tarjetas: [['¿Qué significa que un modelo sea identificable, y qué ocurre si no lo es?', R`Que $\theta\ne\theta'$ implica $P_\theta\ne P_{\theta'}$. Si no lo es, hay parámetros distintos que ninguna muestra puede distinguir, y sólo se pueden estimar las funciones de $\theta$ que determinan la distribución.`]] });
+
+TI.agrega(5, 'La cota de Cramér–Rao', R`
+# La matriz de información
+Casi todos los modelos tienen más de un parámetro. Con $\theta\in\mathbb R^k$ el score es el vector $\nabla\ell(\theta)$, y la información pasa a ser una matriz.
+
+:::def[matinf] Matriz de información de Fisher
+Bajo las condiciones de regularidad, es la matriz de $k\times k$
+$$ I_n(\theta)=\operatorname{Cov}_\theta\big(\nabla\ell(\theta)\big)=-\mathbb E_\theta\big[\nabla^2\ell(\theta)\big]. $$ {minf}
+Con observaciones iid, $I_n(\theta)=nI(\theta)$, donde $I(\theta)$ es la de una observación.
+:::
+La igualdad entre ambas expresiones se prueba igual que en @scorecero, derivando dos veces respecto de $\theta_i$ y $\theta_j$.
+
+:::teo[crmulti] Cramér–Rao con varios parámetros
+Sea $W$ un estimador insesgado de $\tau(\theta)\in\mathbb R$ con varianza finita, y suponga las condiciones de regularidad y que $I_n(\theta)$ es definida positiva. Entonces
+$$ \operatorname{Var}_\theta W\ge\nabla\tau(\theta)^\top I_n(\theta)^{-1}\,\nabla\tau(\theta). $$ {crbm}
+:::
+:::dem
+Al derivar $\mathbb E_\theta W=\tau(\theta)$ respecto de cada $\theta_i$ se obtiene, como en @cramerrao, $\operatorname{Cov}_\theta(W,\nabla\ell(\theta))=\nabla\tau(\theta)$. Sean $g=\nabla\tau(\theta)$, $J=I_n(\theta)$ y $a\in\mathbb R^k$. Entonces
+$$ 0\le\operatorname{Var}_\theta\big(W-a^\top\nabla\ell(\theta)\big)=\operatorname{Var}_\theta W-2a^\top g+a^\top Ja. $$
+Con $a=J^{-1}g$ el lado derecho es $\operatorname{Var}_\theta W-g^\top J^{-1}g$.
+:::
+
+En particular, la cota para $\theta_1$ es $[I_n(\theta)^{-1}]_{11}$ y no $1/[I_n(\theta)]_{11}$, que es la que valdría si los demás parámetros fueran conocidos.
+
+:::prop[molestia] El precio de no conocer los otros parámetros
+Si $J$ es simétrica y definida positiva, $[J^{-1}]_{11}\ge\dfrac1{J_{11}}$, con igualdad si y sólo si $J_{1j}=0$ para todo $j\ge2$.
+:::
+:::dem
+Se escribe $J$ por bloques, con $J_{11}$ escalar, $v=(J_{12},\dots,J_{1k})^\top$ y $D$ el bloque de los índices $2,\dots,k$, que es definido positivo. Por eliminación de Gauss, $[J^{-1}]_{11}=\big(J_{11}-v^\top D^{-1}v\big)^{-1}$. Como $v^\top D^{-1}v\ge0$, y es nulo sólo si $v=0$, se obtiene el resultado.
+:::
+Dos parámetros con $J_{12}=0$ se llaman *ortogonales*. En ese caso desconocer uno no encarece, asintóticamente, la estimación del otro.
+
+:::ej[normgam] Normal y gamma
+Para $N(\mu,\sigma^2)$ con $\theta=(\mu,\sigma^2)$ la matriz es diagonal, $I(\theta)=\operatorname{diag}\big(\tfrac1{\sigma^2},\tfrac1{2\sigma^4}\big)$, y la cota para $\mu$ es la misma con $\sigma^2$ conocida o desconocida.
+Para $\Gamma(\alpha,\lambda)$, con $\psi$ la derivada de $\log\Gamma$,
+$$ I(\alpha,\lambda)=\begin{pmatrix}\psi'(\alpha)&-\frac1\lambda\\-\frac1\lambda&\frac\alpha{\lambda^2}\end{pmatrix},\qquad[I^{-1}]_{11}=\frac{\alpha}{\alpha\psi'(\alpha)-1}. $$ {infgamma}
+Con $\alpha=2{,}58$ la cota para $\alpha$ es $5{,}6$ veces la que habría si $\lambda$ fuera conocida. Los parámetros están muy ligados, porque un aumento de $\alpha$ se compensa en gran parte con uno de $\lambda$, que mantiene la media $\alpha/\lambda$.
+:::
+`);
+TI.amplia(5, {
+  min: { teoria: 165, derivar: 60, practicar: 65 },
+  tarjetas: [
+    ['Defina la matriz de información de Fisher y escriba la cota de Cramér–Rao con varios parámetros.', R`$I_n(\theta)=\operatorname{Cov}_\theta(\nabla\ell(\theta))=-\mathbb E_\theta[\nabla^2\ell(\theta)]$. Si $W$ es insesgado para $\tau(\theta)$, $\operatorname{Var}_\theta W\ge\nabla\tau^\top I_n(\theta)^{-1}\nabla\tau$.`],
+    ['¿Qué efecto tiene en la cota para un parámetro no conocer los demás?', R`La cota pasa de $1/[I_n]_{11}$ a $[I_n^{-1}]_{11}$, que es mayor o igual. Son iguales sólo si los parámetros son ortogonales, es decir, si la información cruzada es nula.`]],
+  vf: [[false, R`Con dos parámetros desconocidos, la cota de Cramér–Rao para $\theta_1$ es $1/[I_n(\theta)]_{11}$.`, R`Es $[I_n(\theta)^{-1}]_{11}$, que es mayor salvo que la información cruzada sea cero.`]],
+  guia: [{ niv: 'm', t: R`Sean $X_1,\dots,X_n$ iid $N(\mu,\sigma^2)$ con ambos parámetros desconocidos.
+1. Calcule la matriz de información.
+2. Encuentre la cota para la varianza de un estimador insesgado de $\tau=\mu+z\sigma$, donde $z$ es un número fijo.
+3. ¿Qué parte de la cota se debe a no conocer $\sigma$?`, pistas: [R`Use $\theta=(\mu,v)$ con $v=\sigma^2$, de modo que $\tau=\mu+z\sqrt v$.`], sol: R`*Parte 1.* Para una observación $\log f=-\tfrac12\log(2\pi v)-\tfrac{(x-\mu)^2}{2v}$. Las segundas derivadas son $-\tfrac1v$ en $\mu$, $\tfrac1{2v^2}-\tfrac{(x-\mu)^2}{v^3}$ en $v$ y $-\tfrac{x-\mu}{v^2}$ la cruzada. Al tomar esperanza y cambiar el signo resulta $I=\operatorname{diag}\big(\tfrac1v,\tfrac1{2v^2}\big)$.
+*Parte 2.* $\nabla\tau=\big(1,\tfrac z{2\sqrt v}\big)$, y la cota es $\tfrac1n\Big(v+\tfrac{z^2}{4v}\cdot2v^2\Big)=\tfrac{\sigma^2}n\Big(1+\tfrac{z^2}2\Big)$.
+*Parte 3.* Con $\sigma$ conocida la cota es $\tfrac{\sigma^2}n$, luego la parte adicional es $\tfrac{z^2\sigma^2}{2n}$. Para el cuantil $0{,}95$, con $z=1{,}645$, la varianza aumenta en un $135\,\%$. Los cuantiles extremos son mucho más difíciles de estimar que la media.` }],
+  deriv: [{ id: '5v', de: 'crmulti', t: 'Cramér–Rao con varios parámetros', meta: R`Sea $W$ insesgado para $\tau(\theta)$, con $\theta\in\mathbb R^k$, e $J=I_n(\theta)$ definida positiva. Probar que $\operatorname{Var}_\theta W\ge\nabla\tau^\top J^{-1}\nabla\tau$.`, pasos: [
+    { m: R`\partial_{\theta_i}\tau(\theta)=\int W\,\partial_{\theta_i}\!\log f\;f\,dx=\mathbb E_\theta\big[W\,\partial_{\theta_i}\ell(\theta)\big]`, p: 'Se deriva bajo la integral la igualdad que expresa que el estimador es insesgado.' },
+    { m: R`\operatorname{Cov}_\theta\big(W,\nabla\ell(\theta)\big)=\nabla\tau(\theta)=:g`, p: 'El score tiene esperanza cero, y por eso la esperanza del producto es la covarianza.', q: '¿Por qué la esperanza del producto es una covarianza?', o: ['Porque el score tiene media cero', 'Porque el estimador es insesgado', 'Porque las observaciones son independientes'] },
+    { m: R`0\le\operatorname{Var}_\theta\big(W-a^\top\nabla\ell\big)\qquad\forall a\in\mathbb R^k`, p: 'Una varianza nunca es negativa. Este paso reemplaza a la desigualdad de Cauchy–Schwarz.' },
+    { m: R`=\operatorname{Var}_\theta W-2a^\top g+a^\top Ja`, p: R`La covarianza de $\nabla\ell$ es $J$, por definición.` },
+    { m: R`a=J^{-1}g`, p: R`Es el valor que minimiza la expresión cuadrática en $a$, y entrega la mejor cota.`, q: '¿Cómo se elige el vector $a$?', o: ['De modo que minimice la expresión cuadrática', 'Igual al score', 'Unitario'] },
+    { m: R`\operatorname{Var}_\theta W\ge g^\top J^{-1}g`, p: 'Se reemplaza y se despeja.' }], idea: 'La cota compara al estimador con su mejor aproximación lineal en función del score. Lo que no se puede reducir es la parte del estimador que está correlacionada con el score.' }]
+});
+
+TI.agrega(7, 'Errores estándar', R`
+# Varios parámetros a la vez
+:::teo[emvmult] Normalidad asintótica con varios parámetros
+Sea $\theta\in\mathbb R^k$. Bajo las condiciones de @emvnorm para cada derivada parcial, y con $I(\theta_0)$ definida positiva, una raíz consistente de $\nabla\ell(\theta)=0$ cumple
+$$ \sqrt n(\hat\theta_n-\theta_0)\xrightarrow{d}N\big(0,I(\theta_0)^{-1}\big). $$ {emvm}
+Si $\tau\colon\mathbb R^k\to\mathbb R$ es diferenciable en $\theta_0$, la varianza asintótica de $\sqrt n\,(\tau(\hat\theta_n)-\tau(\theta_0))$ es $\nabla\tau(\theta_0)^\top I(\theta_0)^{-1}\nabla\tau(\theta_0)$.
+:::
+:::dem
+El desarrollo de Taylor de $\nabla\ell$ en torno a $\theta_0$ entrega $0=\nabla\ell(\theta_0)+\big(\nabla^2\ell(\theta_0)+nR_n\big)(\hat\theta_n-\theta_0)$, donde $R_n\xrightarrow{P}0$ por la cota de las terceras derivadas y la consistencia. Por la ley de los grandes números $-\tfrac1n\nabla^2\ell(\theta_0)\xrightarrow{P}I(\theta_0)$, y por el teorema del límite central en $\mathbb R^k$, $\tfrac1{\sqrt n}\nabla\ell(\theta_0)\xrightarrow{d}Z\sim N(0,I(\theta_0))$. Por Slutsky $\sqrt n(\hat\theta_n-\theta_0)\xrightarrow{d}I(\theta_0)^{-1}Z$, cuya covarianza es $I(\theta_0)^{-1}$. La segunda parte es el método delta en varias variables.
+:::
+La varianza límite es la cota @eq:crbm. En la práctica se calcula la *matriz de información observada* $\hat J=-\nabla^2\ell(\hat\theta)$, que es la hessiana que entregan los programas, y se usa $\hat J^{-1}$ como matriz de covarianzas. Los errores estándar son las raíces de su diagonal, y para una función se usa $\operatorname{ee}(\tau(\hat\theta))=\sqrt{\nabla\tau(\hat\theta)^\top\hat J^{-1}\nabla\tau(\hat\theta)}$.
+
+:::ej[rios] El largo de los ríos
+Los $141$ ríos más largos de América del Norte tienen un largo medio de $591{,}2$ millas, y el promedio del logaritmo del largo es $6{,}176$. Se ajusta $\Gamma(\alpha,\lambda)$ con el método de Newton de la semana 4 y resulta $\hat\alpha=2{,}579$ y $\hat\lambda=0{,}004362$. La inversa de $141\,I(\hat\alpha,\hat\lambda)$, con la matriz @eq:infgamma, entrega errores estándar $0{,}289$ y $0{,}00054$ y una correlación de $0{,}91$ entre ambos estimadores.
+Para la media $\alpha/\lambda$ el gradiente es $\big(\tfrac1\lambda,-\tfrac\alpha{\lambda^2}\big)$ y el error estándar es $31{,}0$. Si se ignorara la correlación se obtendría $98{,}8$, que es más del triple. Cuando se informa una función de varios parámetros no bastan los errores estándar por separado.
+:::
+`);
+TI.amplia(7, {
+  min: { teoria: 165, derivar: 55, practicar: 70 },
+  tarjetas: [
+    ['¿Cuál es la distribución asintótica del EMV de un vector de parámetros?', R`$\sqrt n(\hat\theta_n-\theta_0)\xrightarrow{d}N(0,I(\theta_0)^{-1})$, con $I$ la matriz de información de una observación.`],
+    ['¿Cómo se obtienen los errores estándar a partir de la hessiana que entrega un programa?', R`Con $\hat J=-\nabla^2\ell(\hat\theta)$, son las raíces de la diagonal de $\hat J^{-1}$. Para una función $\tau$ se usa $\sqrt{\nabla\tau^\top\hat J^{-1}\nabla\tau}$, que incluye las covarianzas.`]],
+  vf: [[false, R`Si $\hat\alpha$ y $\hat\beta$ tienen errores estándar $a$ y $b$, el de $\hat\alpha-\hat\beta$ es siempre $\sqrt{a^2+b^2}$.`, R`Falta el término $-2\operatorname{Cov}(\hat\alpha,\hat\beta)$, que sólo es nulo si los estimadores no están correlacionados.`]],
+  guia: [{ niv: 'm', t: R`Sean $X_1,\dots,X_n$ iid $N(\mu,\sigma^2)$ con $\mu\ne0$. El *coeficiente de variación* es $\tau=\sigma/\mu$. Encuentre la distribución asintótica de $\hat\tau=\hat\sigma/\bar X$ y su error estándar. Aplique el resultado a $n=50$, $\bar x=20$ y $\hat\sigma=4$.`, pistas: [R`La matriz de información en $(\mu,\sigma)$ es $\operatorname{diag}\big(\tfrac1{\sigma^2},\tfrac2{\sigma^2}\big)$.`], sol: R`Con parámetros $(\mu,\sigma)$ la matriz de información es $\operatorname{diag}\big(\tfrac1{\sigma^2},\tfrac2{\sigma^2}\big)$, por la regla de la cadena aplicada a la del parámetro $\sigma^2$. El gradiente es $\nabla\tau=\big(-\tfrac\sigma{\mu^2},\tfrac1\mu\big)$, y la varianza asintótica de $\sqrt n(\hat\tau-\tau)$ es
+$$ \frac{\sigma^2}{\mu^4}\sigma^2+\frac1{\mu^2}\cdot\frac{\sigma^2}2=\tau^4+\frac{\tau^2}2. $$
+El error estándar es $\hat\tau\sqrt{\tfrac{\hat\tau^2+1/2}n}$. Con los datos, $\hat\tau=0{,}2$ y el error estándar es $0{,}2\sqrt{0{,}54/50}=0{,}0208$. El intervalo aproximado del $95\,\%$ es $0{,}2\pm0{,}041$.` }]
+});
+
+TI.agrega(9, 'Comparación y uso', R`
+# Los tests con un programa
+En las tareas y proyectos los cálculos se hacen con un programa. Se muestran las funciones de *R*, un programa libre muy usado en estadística, y sus equivalentes en Python, del módulo $\texttt{scipy.stats}$. Los datos del ejemplo son los que analizó Student en 1908, las horas de sueño adicionales de diez pacientes con dos somníferos.
+:::cod Datos de Student en R
+a <- c(0.7, -1.6, -0.2, -1.2, -0.1, 3.4, 3.7, 0.8, 0.0, 2.0)
+b <- c(1.9, 0.8, 1.1, 0.1, -0.1, 4.4, 5.5, 1.6, 4.6, 3.4)
+t.test(b, a, paired = TRUE)
+:::
+:::cod Salida
+        Paired t-test
+
+t = 4.0621, df = 9, p-value = 0.002833
+alternative hypothesis: true mean difference is not equal to 0
+95 percent confidence interval:
+ 0.7001142 2.4598858
+sample estimates:
+mean difference 
+           1.58 
+:::
+Cada paciente recibió ambos remedios, y por eso los datos están pareados. Si se omite $\texttt{paired = TRUE}$ el programa trata las muestras como independientes, el valor p pasa a ser $0{,}079$ y se pierde la conclusión, porque la variación entre pacientes queda en el denominador. El programa no puede detectar ese error, que es del diseño y no del cálculo.
+
+Las funciones que corresponden a los tests del curso son las siguientes, con la de R primero y la de Python después.
+- *Una media, o datos pareados.* $\texttt{t.test}$ y $\texttt{ttest\_1samp}$ o $\texttt{ttest\_rel}$.
+- *Dos medias.* $\texttt{t.test}$, que por omisión aplica Welch, y $\texttt{ttest\_ind}$, que por omisión supone varianzas iguales. Con $\texttt{var.equal}$ y $\texttt{equal\_var}$ se elige la otra versión.
+- *Una proporción.* $\texttt{binom.test}$ y $\texttt{binomtest}$, que son exactos.
+- *Tablas y bondad de ajuste.* $\texttt{chisq.test}$ y $\texttt{chi2\_contingency}$ o $\texttt{chisquare}$. En tablas de dos por dos ambos aplican una corrección de continuidad si no se les indica lo contrario.
+- *Rangos.* $\texttt{wilcox.test}$ y $\texttt{wilcoxon}$ o $\texttt{mannwhitneyu}$.
+- *Análisis de varianza y regresión.* $\texttt{aov}$ y $\texttt{lm}$ en R, y $\texttt{f\_oneway}$ o el paquete $\texttt{statsmodels}$ en Python.
+
+:::obs[informe] Qué debe contener un informe
+Un valor p sin contexto no comunica un resultado. Conviene indicar la pregunta y las hipótesis, el test y por qué sus supuestos son razonables en esos datos, el estadístico con sus grados de libertad y el valor p, y sobre todo la magnitud del efecto con su intervalo de confianza. En el ejemplo se diría que el segundo remedio aumentó el sueño en $1{,}58$ horas más que el primero, con intervalo del $95\,\%$ entre $0{,}70$ y $2{,}46$, $t_9=4{,}06$ y valor p $0{,}003$. También se deben declarar todos los tests que se hicieron, y no sólo los que resultaron significativos.
+Un detalle que produce diferencias es que $\texttt{var}$ y $\texttt{sd}$ dividen por $n-1$ en R, mientras que en NumPy $\texttt{var}$ y $\texttt{std}$ dividen por $n$ si no se agrega $\texttt{ddof=1}$.
+:::
+`);
+TI.amplia(9, {
+  min: { teoria: 165, derivar: 55, practicar: 70 },
+  tarjetas: [['¿Qué debe incluir el informe de un test además del valor p?', 'Las hipótesis, el test con sus supuestos, el estadístico y sus grados de libertad, y la magnitud del efecto con su intervalo de confianza. También cuántos tests se hicieron.']],
+  vf: [[false, 'Analizar datos pareados con el test de dos muestras independientes sólo afecta el nivel, y a lo más produce rechazos de más.', 'Si las mediciones de un mismo sujeto tienen correlación positiva ocurre lo contrario. La varianza de la diferencia se sobreestima y se pierde potencia, como en los datos de Student.']]
+});
+
+TI.agrega(11, 'Una advertencia sobre las tablas agregadas', R`
+# Regresión logística
+Una tabla de dos por dos compara dos grupos. Si la probabilidad de éxito depende de una variable numérica, o de varias, se modela el logaritmo de las chances como una función lineal.
+
+:::def[logis] Modelo logístico
+$Y_1,\dots,Y_n$ son independientes, $Y_i\sim\operatorname{Ber}(p_i)$, y
+$$ \log\frac{p_i}{1-p_i}=x_i^\top\beta,\qquad\text{es decir,}\qquad p_i=\frac{e^{x_i^\top\beta}}{1+e^{x_i^\top\beta}}, $$ {logit}
+donde $x_i\in\mathbb R^p$ es conocido y $\beta\in\mathbb R^p$ es el parámetro.
+:::
+Si $x_{ij}$ aumenta en una unidad y lo demás no cambia, las chances se multiplican por $e^{\beta_j}$. Ese número es una razón de chances, como la de las tablas.
+
+:::prop[logisemv] Máxima verosimilitud
+Sean $X$ la matriz de filas $x_i^\top$, de rango $p$, $\pi(\beta)$ el vector de las $p_i$ y $D(\beta)=\operatorname{diag}(p_i(1-p_i))$. Entonces
+$$ \ell(\beta)=\sum_i\big[y_ix_i^\top\beta-\log(1+e^{x_i^\top\beta})\big],\quad\nabla\ell=X^\top(y-\pi),\quad-\nabla^2\ell=X^\top DX. $$ {logisder}
+La función $\ell$ es estrictamente cóncava, y $\hat\beta$ es EMV si y sólo si $X^\top(y-\pi(\hat\beta))=0$. Hay a lo más una solución.
+:::
+:::dem
+La primera fórmula es el logaritmo de $\prod p_i^{y_i}(1-p_i)^{1-y_i}$ con @eq:logit. Como $\tfrac d{dt}\log(1+e^t)=\tfrac{e^t}{1+e^t}$ y la derivada de esta última es $p(1-p)$, se obtienen las otras dos. $D$ tiene diagonal positiva y $X$ rango completo, luego $v^\top X^\top DXv>0$ si $v\ne0$. Una función estrictamente cóncava y diferenciable tiene a lo más un punto crítico, que es su máximo.
+:::
+La hessiana no depende de $y$, de modo que Newton coincide con el método de scoring, $\beta_{k+1}=\beta_k+(X^\top DX)^{-1}X^\top(y-\pi)$, y los errores estándar salen de $(X^\top\hat DX)^{-1}$. El máximo no existe si un hiperplano separa por completo los éxitos de los fracasos, porque entonces conviene que $\|\beta\|$ crezca sin límite. Con una sola variable $x_i\in\{0,1\}$ e intercepto, el modelo reproduce las dos proporciones observadas y $e^{\hat\beta_1}$ es la razón de chances $\tfrac{ad}{bc}$ de la tabla.
+
+:::ej[challenger] El transbordador Challenger
+En $7$ de los $23$ vuelos anteriores al accidente de 1986 hubo daño en las juntas de los cohetes. Se registró además la temperatura del despegue, en grados Fahrenheit. En R el modelo se ajusta así.
+:::
+:::cod Regresión logística en R
+temp <- c(66, 70, 69, 68, 67, 72, 73, 70, 57, 63, 70, 78,
+          67, 53, 67, 75, 70, 81, 76, 79, 75, 76, 58)
+falla <- c(0, 1, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0,
+           0, 1, 0, 0, 0, 0, 0, 0, 1, 0, 1)
+g <- glm(falla ~ temp, family = binomial)
+summary(g)
+:::
+:::cod Parte de la salida
+            Estimate Std. Error z value Pr(>|z|)  
+(Intercept)  15.0429     7.3786   2.039   0.0415 *
+temp         -0.2322     0.1082  -2.145   0.0320 *
+
+    Null deviance: 28.267  on 22  degrees of freedom
+Residual deviance: 20.315  on 21  degrees of freedom
+:::
+Por cada grado menos, las chances de daño se multiplican por $e^{0{,}232}=1{,}26$. El test de Wald entrega valor p $0{,}032$. El de razón de verosimilitud, que es la diferencia entre las dos *devianzas*, vale $28{,}27-20{,}32=7{,}95$ con un grado de libertad y valor p $0{,}005$, y con pocos datos es más confiable. La temperatura del día del accidente era de $31$ grados y el modelo predice una probabilidad de daño de $0{,}9996$. Es una extrapolación, porque el vuelo más frío había sido a $53$ grados, y aun así indica con claridad en qué dirección estaba el riesgo.
+`);
+TI.amplia(11, {
+  min: { teoria: 170, derivar: 50, practicar: 70 },
+  tarjetas: [
+    ['Escriba el modelo de regresión logística e interprete un coeficiente.', R`$\log\frac{p_i}{1-p_i}=x_i^\top\beta$. Al aumentar $x_{ij}$ en una unidad, con lo demás fijo, las chances se multiplican por $e^{\beta_j}$.`],
+    ['¿Qué ecuación cumple el EMV en la regresión logística y cuándo no existe?', R`$X^\top(y-\pi(\hat\beta))=0$. No existe si un hiperplano separa por completo los éxitos de los fracasos.`]],
+  vf: [[true, 'En la regresión logística con intercepto, la suma de las probabilidades ajustadas es igual al número de éxitos observados.', R`Es la primera componente de $X^\top(y-\pi)=0$, que corresponde a la columna de unos.`]],
+  guia: [{ niv: 'm', t: R`En una regresión logística con intercepto y una sola variable $x_i\in\{0,1\}$, los datos forman la tabla con $a$ éxitos y $b$ fracasos en el grupo $x=1$, y $c$ éxitos y $d$ fracasos en el grupo $x=0$, todos positivos.
+1. Encuentre $\hat\beta_0$ y $\hat\beta_1$.
+2. Pruebe que el error estándar de $\hat\beta_1$ es $\sqrt{\tfrac1a+\tfrac1b+\tfrac1c+\tfrac1d}$.`, pistas: [R`Las dos ecuaciones de verosimilitud dicen que las proporciones ajustadas son iguales a las observadas en cada grupo.`], sol: R`*Parte 1.* La ecuación de la columna $x$ dice que la suma de $\hat p_i$ en el grupo $x=1$ es $a$, luego $\hat p=\tfrac a{a+b}$ en ese grupo, y al restarla de la del intercepto se obtiene $\hat p=\tfrac c{c+d}$ en el otro. Entonces $\hat\beta_0=\log\tfrac cd$ y $\hat\beta_0+\hat\beta_1=\log\tfrac ab$, de donde $\hat\beta_1=\log\tfrac{ad}{bc}$.
+*Parte 2.* Sean $u=(a+b)\hat p(1-\hat p)=\tfrac{ab}{a+b}$ y $w=\tfrac{cd}{c+d}$. La información es
+$$ X^\top\hat DX=\begin{pmatrix}u+w&u\\u&u\end{pmatrix}, $$
+con determinante $uw$. El elemento de la inversa que corresponde a $\beta_1$ es $\tfrac{u+w}{uw}=\tfrac1u+\tfrac1w=\tfrac1a+\tfrac1b+\tfrac1c+\tfrac1d$. Es la fórmula que se usa en el intervalo para la razón de chances.` }]
+});
+
+TI.agrega(12, 'Regresión simple', R`
+# Varias variables explicativas
+Con varias variables cada coeficiente mide el cambio de la media de $Y$ cuando esa variable aumenta en una unidad y *las demás se mantienen fijas*. El siguiente resultado lo hace preciso.
+
+:::prop[fwl] Un coeficiente a la vez
+Sean $x_j$ la columna $j$ de $X$ y $r$ el residuo de la regresión de $x_j$ sobre las otras columnas. Entonces
+$$ \hat\beta_j=\frac{r^\top Y}{\|r\|^2},\qquad\operatorname{Var}\hat\beta_j=\frac{\sigma^2}{\|r\|^2}. $$ {fwleq}
+:::
+:::dem
+El vector $r$ pertenece a $\operatorname{Im}X$, es ortogonal a las otras columnas y cumple $r^\top x_j=\|r\|^2$, porque $x_j-r$ es combinación de ellas. De $Y=X\hat\beta+e$ y $r^\top e=0$ se obtiene $r^\top Y=\hat\beta_j\,r^\top x_j=\hat\beta_j\|r\|^2$. La varianza de $r^\top Y$ es $\sigma^2\|r\|^2$.
+:::
+Sólo cuenta, entonces, la parte de $x_j$ que las otras variables no explican. Si el modelo tiene intercepto y $R_j^2$ es el coeficiente de determinación de $x_j$ sobre las demás, $\|r\|^2=(1-R_j^2)\sum_i(x_{ij}-\bar x_j)^2$. El factor $\tfrac1{1-R_j^2}$ se llama *factor de inflación de la varianza*. Cuando es grande hay *colinealidad*. Los coeficientes individuales son muy imprecisos y pueden cambiar de signo al agregar o quitar una variable, aunque el ajuste y las predicciones dentro del rango de los datos sean buenos.
+
+Dos construcciones amplían mucho el alcance del modelo.
+- *Variables indicatrices.* Un factor con $k$ niveles se representa con $k-1$ columnas de ceros y unos. Cada coeficiente compara un nivel con el de referencia. Con $k$ columnas y el intercepto se pierde el rango completo.
+- *Interacciones.* Si se agrega el producto $x_1x_2$, el efecto de $x_1$ es $\beta_1+\beta_{12}x_2$ y depende de $x_2$. Con una indicatriz se obtiene una recta de distinta pendiente en cada grupo.
+
+:::obs[seleccion] Comparar modelos de distinto tamaño
+Como $R^2$ nunca disminuye al agregar variables, se usan medidas que penalizan el número de parámetros,
+$$ R^2_{\rm aj}=1-\frac{\operatorname{SCE}/(n-p)}{\operatorname{SCT}/(n-1)},\qquad\operatorname{AIC}=n\log\frac{\operatorname{SCE}}n+2p+\text{constante}, $$ {criterios}
+donde $\operatorname{SCT}=\sum(Y_i-\bar Y)^2$. Conviene un $R^2_{\rm aj}$ grande y un AIC pequeño. Si un modelo contiene al otro, el test $F$ responde la pregunta de manera directa. Los valores p que se calculan después de elegir las variables con los mismos datos son demasiado optimistas, por la misma razón que en las comparaciones múltiples de la semana 13.
+:::
+
+# Leer la salida de un programa
+Se estudia el consumo de $32$ automóviles, en millas por galón, según su peso en miles de libras y su potencia en caballos de fuerza. Los datos vienen incluidos en R con el nombre $\texttt{mtcars}$.
+:::cod Regresión múltiple en R
+f <- lm(mpg ~ wt + hp, data = mtcars)
+summary(f)
+:::
+:::cod Parte de la salida
+            Estimate Std. Error t value Pr(>|t|)    
+(Intercept) 37.22727    1.59879  23.285  < 2e-16 ***
+wt          -3.87783    0.63273  -6.129 1.12e-06 ***
+hp          -0.03177    0.00903  -3.519  0.00145 ** 
+
+Residual standard error: 2.593 on 29 degrees of freedom
+Multiple R-squared:  0.8268,    Adjusted R-squared:  0.8148 
+F-statistic: 69.21 on 2 and 29 DF,  p-value: 9.109e-12
+:::
+Cada número es una fórmula de esta semana. La primera columna es $\hat\beta$, la segunda es $s\sqrt{[(X^\top X)^{-1}]_{jj}}$, la tercera es el cociente entre ambas y la cuarta su valor p con la distribución $t_{29}$. El error estándar residual es $s$, y el estadístico $F$ compara el modelo con el que sólo tiene intercepto.
+
+La interpretación requiere más cuidado que el cálculo. En la regresión simple sobre el peso la pendiente es $-5{,}34$, y al incluir la potencia baja a $-3{,}88$. Los autos pesados son también más potentes, y la primera pendiente atribuía al peso una parte del efecto de la potencia. El factor de inflación es $1{,}77$, que no es preocupante. El AIC pasa de $166{,}0$ a $156{,}7$ y el test $F$ para agregar la potencia vale $12{,}4=(-3{,}519)^2$, lo que ilustra que con una sola variable adicional los tests $F$ y $t$ coinciden.
+`);
+TI.agrega(12, 'Revisar los supuestos', R`
+# Observaciones influyentes
+El residuo y la influencia potencial se combinan en una sola medida de cuánto cambia el ajuste al eliminar una observación.
+
+:::prop[cook] Distancia de Cook
+Sea $\hat\beta_{(i)}$ el estimador sin la observación $i$, con $h_{ii}<1$. Entonces $\hat\beta-\hat\beta_{(i)}=\dfrac{e_i}{1-h_{ii}}(X^\top X)^{-1}x_i$, y
+$$ D_i=\frac{\|X\hat\beta-X\hat\beta_{(i)}\|^2}{p\,s^2}=\frac{e_i^2}{p\,s^2}\cdot\frac{h_{ii}}{(1-h_{ii})^2}. $$ {cookd}
+:::
+:::dem
+Sean $A=X^\top X$ y $\delta$ el vector del enunciado. Se debe probar que $\hat\beta-\delta$ cumple las ecuaciones normales sin la observación $i$, que son $(A-x_ix_i^\top)b=X^\top Y-x_iY_i$. Como $A\delta=\tfrac{e_i}{1-h_{ii}}x_i$ y $x_i^\top\delta=\tfrac{e_ih_{ii}}{1-h_{ii}}$,
+$$ (A-x_ix_i^\top)(\hat\beta-\delta)=X^\top Y-x_i\hat Y_i-\frac{e_i}{1-h_{ii}}x_i+\frac{e_ih_{ii}}{1-h_{ii}}x_i=X^\top Y-x_i(\hat Y_i+e_i), $$
+y $\hat Y_i+e_i=Y_i$. La fórmula de $D_i$ sigue de $\|X\delta\|^2=\tfrac{e_i^2}{(1-h_{ii})^2}x_i^\top A^{-1}x_i$.
+:::
+No es necesario repetir $n$ veces el ajuste. En los automóviles el mayor valor es $0{,}42$ y corresponde al Chrysler Imperial. Se suelen examinar las observaciones que se separan claramente del resto, sobre todo si $D_i$ se acerca a $1$. Encontrar una no autoriza a eliminarla. Se debe averiguar si es un error de registro, informar el resultado con ella y sin ella, y explicar la diferencia.
+`);
+TI.amplia(12, {
+  min: { teoria: 190, derivar: 45, practicar: 60, programar: 30 },
+  tarjetas: [
+    [R`¿Qué mide $\hat\beta_j$ en una regresión múltiple, y cómo se obtiene con una regresión simple?`, R`El cambio en la media de $Y$ por unidad de $x_j$ con las demás variables fijas. Es $\frac{r^\top Y}{\|r\|^2}$, donde $r$ es el residuo de $x_j$ sobre las otras columnas.`],
+    ['¿Qué es el factor de inflación de la varianza?', R`$\frac1{1-R_j^2}$, con $R_j^2$ el coeficiente de determinación de $x_j$ sobre las demás variables. Es el factor en que aumenta $\operatorname{Var}\hat\beta_j$ por la colinealidad.`],
+    ['¿Qué mide la distancia de Cook y de qué depende?', R`Cuánto cambian los valores ajustados al eliminar una observación. Es $\frac{e_i^2}{ps^2}\cdot\frac{h_{ii}}{(1-h_{ii})^2}$, que combina el residuo y la influencia potencial.`]],
+  vf: [
+    [false, 'Si en una regresión con dos variables ninguno de los dos coeficientes es significativo, el test F para ambos a la vez tampoco lo es.', 'Con variables muy colineales cada una resulta prescindible si está la otra, y ambos tests t pueden no rechazar aunque juntas expliquen casi toda la variación.'],
+    [true, 'Al agregar una variable a un modelo, el coeficiente de otra puede cambiar de signo.', 'El coeficiente mide el efecto con las demás fijas, y ese significado cambia cuando cambia el conjunto de variables.']],
+  guia: [
+    { niv: 'b', t: R`Una regresión con intercepto y tres variables, con $n=44$, entrega para la segunda variable un coeficiente $1{,}8$ con error estándar $0{,}6$, y además $\operatorname{SCE}=320$ y $\operatorname{SCT}=800$. Al quitar la segunda y la tercera variable, la suma de cuadrados de los residuos sube a $480$.
+1. Pruebe si el segundo coeficiente es nulo, con $\alpha=0{,}05$.
+2. Calcule $s$, $R^2$ y $R^2_{\rm aj}$.
+3. Pruebe si las dos variables se pueden quitar a la vez.`, pistas: [R`Hay $p=4$ parámetros y $40$ grados de libertad para el error.`], sol: R`*Parte 1.* $t=\tfrac{1{,}8}{0{,}6}=3$ con $40$ grados de libertad, mayor que $2{,}02$, y se rechaza que sea nulo.
+*Parte 2.* $s=\sqrt{320/40}=2{,}83$, $R^2=1-\tfrac{320}{800}=0{,}6$ y $R^2_{\rm aj}=1-\tfrac{320/40}{800/43}=0{,}57$.
+*Parte 3.* $F=\tfrac{(480-320)/2}{320/40}=10$ con $2$ y $40$ grados de libertad. El valor crítico es $3{,}23$, luego no conviene quitarlas.` },
+    { niv: 'm', t: R`Sea $Y=\beta_1x_1+\beta_2x_2+\varepsilon$ el modelo correcto, y suponga que se ajusta sólo $Y=b_1x_1+\text{error}$.
+1. Calcule la esperanza de $\hat b_1$ y su sesgo como estimador de $\beta_1$.
+2. ¿En qué casos no hay sesgo?
+3. Compare la varianza de $\hat b_1$ con la de $\hat\beta_1$ en el modelo completo.`, pistas: [R`$\hat b_1=\tfrac{x_1^\top Y}{\|x_1\|^2}$, y para la varianza del modelo completo use @fwl.`], sol: R`*Parte 1.* $\mathbb E\hat b_1=\tfrac{x_1^\top(\beta_1x_1+\beta_2x_2)}{\|x_1\|^2}=\beta_1+\beta_2\tfrac{x_1^\top x_2}{\|x_1\|^2}$. El *sesgo por variable omitida* es $\beta_2\tfrac{x_1^\top x_2}{\|x_1\|^2}$.
+*Parte 2.* Si $\beta_2=0$ o si $x_1\perp x_2$. En un experimento con asignación al azar la segunda condición se cumple aproximadamente para toda variable omitida, y por eso permite conclusiones causales.
+*Parte 3.* $\operatorname{Var}\hat b_1=\tfrac{\sigma^2}{\|x_1\|^2}\le\tfrac{\sigma^2}{\|r\|^2}=\operatorname{Var}\hat\beta_1$, donde $r$ es la parte de $x_1$ ortogonal a $x_2$. Omitir una variable reduce la varianza y puede introducir sesgo, que es el compromiso que intentan resolver los criterios de selección.` }],
+  deriv: [{ id: '12f', de: 'fwl', t: 'Un coeficiente a la vez', meta: R`Sea $r=(I-H_{-j})x_j$ el residuo de la columna $x_j$ sobre las otras columnas de $X$. Probar que $\hat\beta_j=\frac{r^\top Y}{\|r\|^2}$ y que $\operatorname{Var}\hat\beta_j=\frac{\sigma^2}{\|r\|^2}$.`, pasos: [
+    { m: R`r\perp x_l\quad(l\ne j)`, p: 'Un residuo es ortogonal a las columnas que se usaron en el ajuste.' },
+    { m: R`r^\top x_j=r^\top(r+H_{-j}x_j)=\|r\|^2`, p: R`El vector $H_{-j}x_j$ es combinación de las otras columnas, y $r$ es ortogonal a todas ellas.`, q: '¿Por qué desaparece el segundo término?', o: ['Porque es combinación de las otras columnas', 'Porque tiene esperanza cero', 'Porque la matriz es idempotente'] },
+    { m: R`r\in\operatorname{Im}X\ \Rightarrow\ r^\top e=0`, p: 'El residuo del ajuste completo es ortogonal a todo el espacio de las columnas.' },
+    { m: R`r^\top Y=r^\top X\hat\beta+r^\top e=\hat\beta_j\,\|r\|^2`, p: 'Sólo sobrevive el término de la columna elegida.' },
+    { m: R`\operatorname{Var}\hat\beta_j=\frac{\sigma^2\|r\|^2}{\|r\|^4}=\frac{\sigma^2}{\|r\|^2}`, p: R`Se usa $\operatorname{Cov}(Y)=\sigma^2I$.`, q: '¿Qué ocurre si las otras variables explican casi por completo a la elegida?', o: ['El residuo es pequeño y la varianza es grande', 'La varianza tiende a cero', 'El coeficiente es cero'] }], idea: 'Cada coeficiente se estima sólo con la parte de su variable que las demás no pueden imitar. Por eso la colinealidad aumenta la varianza.' }]
+});
+
+TI.agrega(13, 'Comparaciones múltiples', R`
+# Revisar la igualdad de varianzas
+El modelo supone la misma varianza en todos los grupos. Además de mirar los residuos se usan dos tests.
+- *Bartlett* aplica la razón de verosimilitud a $H_0\colon\sigma_1^2=\dots=\sigma_k^2$, con una corrección. Si $S_p^2=\operatorname{CME}$, el estadístico
+$$ K^2=\frac{(n-k)\log S_p^2-\sum_i(n_i-1)\log S_i^2}{1+\frac1{3(k-1)}\big(\sum_i\frac1{n_i-1}-\frac1{n-k}\big)} $$ {bartlett}
+es aproximadamente $\chi^2_{k-1}$ bajo $H_0$. Es muy sensible a la falta de normalidad, y puede rechazar por esa causa y no por las varianzas.
+- *Levene* aplica el análisis de varianza a las distancias $|Y_{ij}-\operatorname{med}_i|$ de cada dato a la mediana de su grupo. Es aproximado, pero mucho menos sensible a la forma de la distribución, y por eso se prefiere.
+Si las varianzas son distintas se usa la versión de Welch del test $F$, que generaliza la del test $t$, o se transforman los datos.
+
+En las plantas del ejemplo, el valor p de Bartlett es $0{,}24$ y el de Levene $0{,}34$, y no hay evidencia contra el supuesto. El análisis completo en R es el siguiente.
+:::cod Análisis de varianza en R
+f <- aov(weight ~ group, data = PlantGrowth)
+summary(f)
+TukeyHSD(f)
+bartlett.test(weight ~ group, data = PlantGrowth)
+oneway.test(weight ~ group, data = PlantGrowth)
+:::
+:::cod Parte de la salida
+            Df Sum Sq Mean Sq F value Pr(>F)  
+group        2  3.766  1.8832   4.846 0.0159 *
+Residuals   27 10.492  0.3886                 
+
+            diff        lwr       upr     p adj
+trt1-ctrl -0.371 -1.0622161 0.3202161 0.3908711
+trt2-ctrl  0.494 -0.1972161 1.1852161 0.1979960
+trt2-trt1  0.865  0.1737839 1.5562161 0.0120064
+:::
+La primera parte es la tabla de análisis de varianza y la segunda los intervalos simultáneos de Tukey, donde sólo el de los dos tratamientos entre sí excluye al cero. La función $\texttt{oneway.test}$ aplica la corrección de Welch y entrega valor p $0{,}017$, casi igual al del test $F$.
+`);
+TI.amplia(13, {
+  min: { teoria: 155, derivar: 55, practicar: 80 },
+  tarjetas: [['¿Cómo funciona el test de Levene y por qué se prefiere al de Bartlett?', 'Aplica el análisis de varianza a las distancias de cada dato a la mediana de su grupo. El de Bartlett depende mucho de la normalidad y puede rechazar aunque las varianzas sean iguales.']],
+  vf: [[false, 'Si el test de Bartlett rechaza, las varianzas de los grupos son distintas.', 'También rechaza con facilidad cuando las varianzas son iguales y las distribuciones tienen colas pesadas.']]
+});
+
+TI.agrega(14, 'Muestreo por conglomerados', R`
+# Muestreo sistemático y en dos etapas
+En una lista de $N=nk$ unidades, el *muestreo sistemático* elige al azar un punto de partida $a\in\{1,\dots,k\}$ y observa las unidades $a,a+k,a+2k,\dots$, que son $n$. Es muy simple de aplicar y es un caso particular del muestreo por conglomerados.
+
+:::prop[sistem] Media de una muestra sistemática
+$\bar Y_{\rm sis}$ es insesgada, y si $\rho$ es la correlación entre dos unidades distintas de una misma muestra sistemática,
+$$ \operatorname{Var}\bar Y_{\rm sis}=\frac{\sigma^2}n\big(1+(n-1)\rho\big). $$ {vsis}
+:::
+:::dem
+Las $k$ muestras posibles forman una partición de la población en conglomerados de tamaño $n$, y se elige uno. Es @conglom con $m=1$ y con $n$ en el lugar de $K$.
+:::
+La precisión depende del orden de la lista.
+- Si el orden es ajeno a la variable, $\rho$ es casi nula y el resultado se parece al del muestreo aleatorio simple.
+- Si los valores siguen una tendencia a lo largo de la lista, cada muestra la recorre completa, $\rho$ es negativa y se gana precisión, como al estratificar.
+- Si hay un período que coincide con $k$, todas las unidades de una muestra son parecidas, $\rho$ es cercana a $1$ y el resultado puede ser pésimo. Ocurre, por ejemplo, al observar las ventas siempre el mismo día de la semana.
+Como se elige un solo conglomerado, la varianza no se puede estimar sin sesgo con una muestra. En la práctica se usa la fórmula del muestreo simple, o se toman varias muestras sistemáticas con partidas distintas.
+
+En el *muestreo en dos etapas*, o bietápico, se eligen conglomerados y después sólo algunas unidades en cada uno. Es el diseño habitual de las encuestas de hogares.
+
+:::prop[bietapa] Varianza en dos etapas
+Hay $M$ conglomerados de $K$ unidades, con medias $\mu_c$ y varianzas $S_c^2$. Se eligen $m$ con reemplazo y en cada uno se toma una muestra aleatoria simple de $q$ unidades. El promedio $\bar Y_{\rm b}$ de las $mq$ observaciones es insesgado y
+$$ \operatorname{Var}\bar Y_{\rm b}=\frac1m\Big[\sigma_e^2+\Big(1-\frac qK\Big)\frac{S_d^2}q\Big], $$ {vbi}
+con $\sigma_e^2=\frac1M\sum_c(\mu_c-\mu)^2$ la varianza entre conglomerados y $S_d^2=\frac1M\sum_cS_c^2$ la varianza media dentro de ellos.
+:::
+:::dem
+Sea $C$ el conglomerado que se obtiene en una extracción e $\bar Y_C$ la media de sus $q$ unidades. Por @mediamas, $\mathbb E(\bar Y_C\mid C)=\mu_C$ y $\operatorname{Var}(\bar Y_C\mid C)=(1-\tfrac qK)\tfrac{S_C^2}q$. La fórmula de la varianza iterada suma $\operatorname{Var}\mu_C=\sigma_e^2$ y la esperanza de la varianza condicional. Las $m$ extracciones son independientes y se promedian.
+:::
+El primer término sólo disminuye con más conglomerados. Si visitar un conglomerado cuesta $c_1$ y cada entrevista $c_2$, conviene tomar $q\approx\sqrt{\tfrac{c_1}{c_2}\cdot\tfrac{S_d^2}{\sigma_e^2-S_d^2/K}}$ unidades en cada uno, un número que no depende del presupuesto total.
+`);
+TI.agrega(14, 'Usar información auxiliar', R`
+# El estimador de regresión
+El estimador de razón supone que $y$ es proporcional a $x$. Si la relación es lineal pero no pasa por el origen, conviene otra corrección,
+$$ \bar Y_{\rm reg}=\bar Y+b\,(\mu_x-\bar X). $$ {regest}
+
+:::prop[regprop] Estimador de regresión
+Si $b$ es una constante, $\bar Y_{\rm reg}$ es insesgado. Su varianza es mínima en $b=S_{xy}/S_x^2$, y vale
+$$ \operatorname{Var}\bar Y_{\rm reg}=\frac{1-f}n\,S_y^2\,(1-r^2), $$ {vreg}
+donde $r$ es la correlación entre $x$ e $y$ en la población.
+:::
+:::dem
+$\mathbb E\bar X=\mu_x$, luego es insesgado. Además $\bar Y_{\rm reg}-\mu_y$ es la media muestral de $D_i=(y_i-\mu_y)-b(x_i-\mu_x)$, que tiene media nula, y su varianza es $\tfrac{1-f}n\big(S_y^2-2bS_{xy}+b^2S_x^2\big)$. Es una parábola en $b$ con mínimo en $S_{xy}/S_x^2$, y su valor ahí es $S_y^2-\tfrac{S_{xy}^2}{S_x^2}=S_y^2(1-r^2)$.
+:::
+En la práctica $b$ se reemplaza por la pendiente de mínimos cuadrados de la muestra. Eso agrega un sesgo de orden $1/n$ y no cambia la varianza a primer orden. Con muestras grandes el estimador de regresión nunca es peor que $\bar Y$ ni que el de razón, que corresponde a $b=\mu_y/\mu_x$. Con $r=0{,}8$ la varianza se reduce en un $64\,\%$, lo mismo que se ganaría con casi el triple de observaciones.
+`);
+TI.amplia(14, {
+  min: { teoria: 185, derivar: 45, practicar: 65, programar: 30 },
+  tarjetas: [
+    ['¿Cuándo es bueno y cuándo es peligroso el muestreo sistemático?', 'Es bueno si la variable sigue una tendencia en la lista, porque cada muestra la recorre completa. Es peligroso si hay un período que coincide con el paso, porque las unidades de una muestra se parecen entre sí.'],
+    ['¿Qué término domina la varianza en un muestreo en dos etapas?', R`La varianza entre conglomerados dividida por el número de conglomerados, $\sigma_e^2/m$. No disminuye al tomar más unidades en cada uno.`],
+    ['Escriba el estimador de regresión y su varianza aproximada.', R`$\bar Y+\hat b(\mu_x-\bar X)$, con varianza $\frac{1-f}nS_y^2(1-r^2)$, donde $r$ es la correlación entre $x$ e $y$.`]],
+  vf: [[false, 'En un muestreo en dos etapas con un número fijo de entrevistas, conviene visitar pocos conglomerados y entrevistar a muchas personas en cada uno.', 'Si no se consideran los costos ocurre lo contrario, porque la varianza entre conglomerados se divide sólo por el número de conglomerados visitados.']],
+  guia: [
+    { niv: 'm', t: R`La población es $y_i=i$ para $i=1,\dots,N$, con $N=nk$. Compare las varianzas de la media con muestreo aleatorio simple y con muestreo sistemático de paso $k$. Evalúe con $n=10$ y $k=20$.`, pistas: [R`Las medias de las $k$ muestras sistemáticas son números consecutivos.`], sol: R`Para $1,\dots,N$ se tiene $S^2=\tfrac{N(N+1)}{12}$, y en el muestreo simple
+$$ \operatorname{Var}\bar Y=\frac{S^2}n\Big(1-\frac nN\Big)=\frac{N(N+1)}{12n}\cdot\frac{k-1}k=\frac{(N+1)(k-1)}{12}. $$
+La muestra que parte en $a$ tiene media $a+\tfrac{(n-1)k}2$, y con $a$ uniforme en $\{1,\dots,k\}$ la varianza es $\operatorname{Var}\bar Y_{\rm sis}=\tfrac{k^2-1}{12}$. El cociente entre la segunda y la primera es $\tfrac{k+1}{nk+1}$, cercano a $\tfrac1n$. Con $n=10$ y $k=20$ las varianzas son $318{,}25$ y $33{,}25$. El muestreo sistemático es casi diez veces más preciso.` },
+    { niv: 'p', t: R`En un muestreo en dos etapas visitar un conglomerado cuesta $c_1$ y cada observación $c_2$, con un presupuesto $C$. Suponga $A=\sigma_e^2-\tfrac{S_d^2}K>0$ y trate $m$ y $q$ como números reales.
+1. Deduzca la cantidad óptima $q$ de unidades por conglomerado.
+2. Aplique el resultado a $c_1=40$, $c_2=10$, $\sigma_e^2=5$, $S_d^2=80$ y $K=100$.`, pistas: [R`Escriba la varianza como $\tfrac1m\big(A+\tfrac Bq\big)$ y elimine $m$ con la restricción de costo.`], sol: R`*Parte 1.* De @eq:vbi, $\operatorname{Var}=\tfrac1m\big(A+\tfrac{S_d^2}q\big)$, y el costo es $m(c_1+c_2q)=C$. Al eliminar $m$ se debe minimizar
+$$ \Big(A+\frac{S_d^2}q\Big)(c_1+c_2q)=Ac_1+c_2S_d^2+Ac_2q+\frac{c_1S_d^2}q. $$
+La derivada se anula en $q^*=\sqrt{\tfrac{c_1S_d^2}{c_2A}}$, y es el mínimo porque la función es convexa en $q>0$. No depende de $C$, que sólo determina $m$.
+*Parte 2.* $A=5-0{,}8=4{,}2$ y $q^*=\sqrt{\tfrac{40\cdot80}{10\cdot4{,}2}}=8{,}7$. Conviene observar unas $9$ unidades en cada conglomerado.` }]
+});
+
+TI.agrega(16, 'Bootstrap', R`
+# Bootstrap paramétrico y jackknife
+Si se confía en un modelo $\{f(x\mid\theta)\}$, las muestras bootstrap se pueden generar de $f(x\mid\hat\theta)$ en lugar de $\hat F_n$. Es el *bootstrap paramétrico*. Usa más información y es mejor si el modelo es correcto, y hereda sus errores si no lo es. Tiene dos usos frecuentes.
+- *Estadísticos poco suaves.* En el ejemplo anterior, con $X_i^*\sim U(0,\hat\theta)$ el cociente $X_{(n)}^*/\hat\theta$ tiene exactamente la misma distribución que $X_{(n)}/\theta$, y el método funciona donde falla la versión no paramétrica.
+- *Tests con parámetros estimados.* Para probar normalidad con $\bar X$ y $s$ se simulan muestras de $N(\bar x,s^2)$, en cada una se vuelven a estimar los parámetros y se calcula la distancia de Kolmogorov–Smirnov, y el valor p es la proporción de distancias mayores o iguales que la observada. Así se construye la tabla de Lilliefors.
+
+El *jackknife* es anterior al bootstrap y no usa el azar. Sea $\hat\theta_{(i)}$ el estimador calculado sin la observación $i$ y $\bar\theta_{(\cdot)}$ el promedio de esos $n$ valores. Se definen
+$$ \hat\theta_{\rm jack}=n\hat\theta-(n-1)\bar\theta_{(\cdot)},\qquad\widehat{\operatorname{ee}}_{\rm jack}^2=\frac{n-1}n\sum_{i=1}^n\big(\hat\theta_{(i)}-\bar\theta_{(\cdot)}\big)^2. $$ {jackdef}
+
+:::prop[jack] El jackknife corrige el sesgo
+Si $\mathbb E\hat\theta_n=\theta+\dfrac an+\dfrac b{n^2}$ para todo $n$, con $a$ y $b$ constantes, entonces $\mathbb E\hat\theta_{\rm jack}=\theta-\dfrac b{n(n-1)}$.
+:::
+:::dem
+Cada $\hat\theta_{(i)}$ es el mismo estimador con $n-1$ datos, luego
+$$ \mathbb E\hat\theta_{\rm jack}=n\Big(\theta+\frac an+\frac b{n^2}\Big)-(n-1)\Big(\theta+\frac a{n-1}+\frac b{(n-1)^2}\Big)=\theta+\frac bn-\frac b{n-1}. $$
+:::
+El término de orden $1/n$ desaparece. Para la media, $\widehat{\operatorname{ee}}_{\rm jack}$ es exactamente $s/\sqrt n$. Para estadísticos que no son suaves, como la mediana, el error estándar jackknife no es consistente, y se prefiere el bootstrap.
+`);
+TI.amplia(16, {
+  min: { teoria: 160, derivar: 55, practicar: 75 },
+  tarjetas: [
+    ['¿En qué se diferencian el bootstrap paramétrico y el no paramétrico?', R`El primero genera las muestras del modelo ajustado $f(x\mid\hat\theta)$ y el segundo de la distribución empírica. El paramétrico es más preciso si el modelo es correcto.`],
+    ['¿Qué corrige el jackknife?', R`El término de orden $1/n$ del sesgo, con $\hat\theta_{\rm jack}=n\hat\theta-(n-1)\bar\theta_{(\cdot)}$, donde $\bar\theta_{(\cdot)}$ promedia los estimadores que omiten una observación.`]],
+  guia: [{ niv: 'm', t: R`Sea $\hat\theta=\hat\sigma^2=\tfrac1n\sum(X_i-\bar X)^2$ con $n\ge3$. Pruebe que $\hat\theta_{\rm jack}=S^2$, la varianza muestral con divisor $n-1$.`, pistas: [R`Con $d_i=X_i-\bar X$ y $Q=\sum d_i^2$, la suma de cuadrados sin la observación $i$ es $Q-\tfrac n{n-1}d_i^2$.`], sol: R`Por la recurrencia del problema 5.15 de Casella y Berger de la semana 1, al quitar $X_i$ la suma de cuadrados baja en $\tfrac{n-1}n(X_i-\bar X_{(i)})^2$, y como $X_i-\bar X_{(i)}=\tfrac n{n-1}d_i$ la baja es $\tfrac n{n-1}d_i^2$. Entonces
+$$ \hat\theta_{(i)}=\frac1{n-1}\Big(Q-\frac n{n-1}d_i^2\Big),\qquad\bar\theta_{(\cdot)}=\frac1{n-1}\Big(Q-\frac Q{n-1}\Big)=\frac{(n-2)Q}{(n-1)^2}. $$
+Por lo tanto $\hat\theta_{\rm jack}=Q-\tfrac{(n-2)Q}{n-1}=\tfrac Q{n-1}=S^2$. El sesgo de $\hat\sigma^2$ es $-\sigma^2/n$, sin términos de mayor orden, y el jackknife lo elimina por completo.` }]
+});
+Object.assign(TI.corr, { matinf: 'CB, sección 7.3 y capítulo 10', crmulti: 'Keener, sección 4.6', emvmult: 'Keener, capítulo 9', logis: 'CB, sección 12.3', logisemv: 'CB, sección 12.3.2', challenger: 'CB, ejemplo 12.3.1', sistem: 'Lohr, capítulo 5', bietapa: 'Lohr, capítulo 5', regprop: 'Lohr, capítulo 4' });
+TI.biblio.libros.push({ t: 'R', a: 'R Core Team, The Comprehensive R Archive Network', d: 'Programa libre con el que se calcularon los ejemplos de las semanas 9, 11, 12 y 13. Los datos usados vienen incluidos en la instalación o se escriben en el texto.', u: '<a href="https://cran.r-project.org/">Sitio oficial con la instalación y los manuales</a>' });
+</script>
 <script>// Ayudas para dibujar en SVG y para crear controles. Sin bibliotecas externas.
 const G = (() => {
   const NS = 'http://www.w3.org/2000/svg', esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -5953,7 +6370,7 @@ const Teoria = (() => {
     const eqs = B => B.forEach(b => { if (b.k === 'ec' && b.lab) { b.num = `${n}.${++cn.ec}`; EC[b.lab] = { n, num: b.num, sec: sec.i, t: b.t }; } });
     for (let i = 0; i < L.length; i++) { let m; if ((m = L[i].match(/^# (.+)$/))) { suelta(); sec = { t: m[1], i: S.length + 1, bl: [], ini: i }; S.push(sec); }
       else if ((m = L[i].match(/^:::(\w+)(?:\[(\w+)\])?\s*(.*)$/))) { suelta(); const D = []; while (L[++i].trim() !== ':::') D.push(L[i]); const b = { k: m[1], lab: m[2], nom: m[3].trim() };
-        if (b.k === 'chk') { b.p = D[0]; b.o = D.filter(l => /^[*-] /.test(l)).map(l => [l[0] === '*', l.slice(2)]); b.e = D.find(l => l[0] === '>').slice(2); } else b.bl = cuerpo(D);
+        if (b.k === 'chk') { b.p = D[0]; b.o = D.filter(l => /^[*-] /.test(l)).map(l => [l[0] === '*', l.slice(2)]); b.e = D.find(l => l[0] === '>').slice(2); } else if (b.k === 'cod') b.cod = D.join('\n'); else b.bl = cuerpo(D);
         if (b.k === 'ar') { b.ida = `ar-${n}-${AR.length}`; AR.push({ n, sec: sec.i, tema: b.lab, b }); }
         if (TIP[b.k]) { const c = b.k === 'lab' ? 'lab' : b.k === 'fig' ? 'fig' : 'res'; b.num = `${n}.${++cn[c]}`; const r = b.lab; if (r) { if (REF[r]) console.error('etiqueta repetida', r); REF[r] = { n, tipo: TIP[b.k], num: b.num, sec: sec.i, b }; } } sec.bl.push(b); }
       else suel.push(L[i]); } suelta();
@@ -5970,7 +6387,7 @@ const Teoria = (() => {
   // El signo de término va en la última línea si es texto, o debajo si termina en una ecuación
   const finDem = B => { const h = varios(B), q = '<span class="qed" role="img" aria-label="Fin de la demostración">□</span>', k = B[B.length - 1].k; return k === 'p' ? h.replace(/<\/p>$/, ` ${q}</p>`) : h + `<p class="qedl">${q}</p>`; };
   function pinta(b, i, bl) {
-    if (!b.bl && b.k !== 'chk') return bloque(b); const id = b.lab ? ` id="r-${b.lab}"` : '', cab = `<b class="tit">${TIP[b.k]} ${b.num}</b>${b.nom ? ` <span class="nom">(${T(b.nom)})</span>` : ''}`;
+    if (b.k === 'cod') return `<figure class="progr">${b.nom ? `<figcaption>${T(b.nom)}</figcaption>` : ''}<pre tabindex="0"><code>${esc(b.cod)}</code></pre></figure>`; if (!b.bl && b.k !== 'chk') return bloque(b); const id = b.lab ? ` id="r-${b.lab}"` : '', cab = `<b class="tit">${TIP[b.k]} ${b.num}</b>${b.nom ? ` <span class="nom">(${T(b.nom)})</span>` : ''}`;
     if (b.k === 'dem') { const p = PRAC[bl[i - 1]?.lab]; return `<details class="dem" open><summary>Demostración</summary>${finDem(b.bl)}${p ? `<p class="prac">${p.map((d, k) => `<a href="#derivaciones-${d}">Reconstruir esta demostración${p.length > 1 ? `, parte ${k + 1}` : ''}</a>`).join(' ')}</p>` : ''}</details>`; }
     if (b.k === 'ar') return `<aside class="ar" id="${b.ida}"><h4><span>${esc(TI.temas.find(q => q[0] === b.lab)?.[3] || '')}</span> ${T(b.nom)}</h4>${varios(b.bl)}</aside>`;
     if (b.k === 'sol') return `<details class="soluc"><summary>Solución</summary>${varios(b.bl)}</details>`;
@@ -6076,7 +6493,7 @@ En menos de 220 palabras, indica primero si el argumento es correcto, incompleto
   const nodo = (h, c = '') => { const d = document.createElement('div'); d.className = c; d.innerHTML = h; return d; };
   const baraja = l => { l = l.slice(); for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1));[l[i], l[j]] = [l[j], l[i]]; } return l; };
 
-  const NS = 16, EST = [['recordar', 'Repaso', 15], ['teoria', 'Teoría', 140], ['derivar', 'Demostraciones', 60], ['practicar', 'Problemas', 90], ['programar', 'Código', 35], ['explicar', 'Síntesis', 20]], NE = EST.length;
+  const NS = 16, EST = [['recordar', 'Repaso', 15], ['teoria', 'Teoría', 140], ['derivar', 'Demostraciones', 60], ['practicar', 'Problemas', 90], ['programar', 'Código', 35], ['explicar', 'Síntesis', 20]], NE = EST.length, MIN = (n, e) => TI.sem[n].min?.[e[0]] ?? e[2]; // algunas semanas reparten las 6 horas de otra manera
   const NIV = ['Demostración', 'Completar', 'Ordenar', 'Reconstruir'], hecha = (n, e) => !!E.D.avance[`d${n}-${e}`]?.h, cuantas = n => EST.filter(e => hecha(n, e[0])).length;
   const marca = (n, e, h = true) => { if (hecha(n, e) !== h) E.guardar('avance', `d${n}-${e}`, { h }); };
   const actual = () => { for (let n = 1; n <= NS; n++) if (cuantas(n) < NE) return n; return NS; };
@@ -6257,7 +6674,7 @@ En menos de 220 palabras, indica primero si el argumento es correcto, incompleto
     },
     explicar(c, d) { c.append(nodo('<h2>Síntesis</h2><p>Redacte la respuesta sin consultar el texto, con terminología precisa e indicando las hipótesis. Después se compara con las ideas esperadas y con una respuesta modelo.</p>')); d.explica.forEach(x => explicar(c, x, () => { marca(d.n, 'explicar'); })); }
   };
-  function sigue(c, d, e) { if ($('.sigue', c)) return; const q = EST.find(x => x[0] === e); c.append(nodo(`<a class="boton pri" href="#semana-${d.n}-${e}">Continuar con ${q[1].toLowerCase()}, ${q[2]} min</a>`, 'sigue')); }
+  function sigue(c, d, e) { if ($('.sigue', c)) return; const q = EST.find(x => x[0] === e); c.append(nodo(`<a class="boton pri" href="#semana-${d.n}-${e}">Continuar con ${q[1].toLowerCase()}, ${MIN(d.n, q)} min</a>`, 'sigue')); }
   let limpia = []; function alCambiar(el, doc, f) { limpia.push([el, doc, f]); }
   E.al(q => { limpia = limpia.filter(([el]) => el.isConnected); limpia.forEach(([el, doc, f]) => { if (doc === q) f(); }); pend(); });
   const pend = () => { const n = vencidas().length, p = $('#pend'); p.hidden = !n; p.textContent = n; };
@@ -6288,13 +6705,13 @@ En menos de 220 palabras, indica primero si el argumento es correcto, incompleto
     },
     inicio() {
       const a = actual(), da = D[a], sg = EST.find(e => !hecha(a, e[0])) || EST[0]; let tot = 0; for (let n = 1; n <= NS; n++) tot += cuantas(n);
-      cuerpo.innerHTML = `<section class="banda hoy"><div><h2>Semana ${a}. ${esc(da.titulo)}</h2><p>${T(da.meta)}</p></div><div class="fila"><a class="boton pri" href="#semana-${a}-${sg[0]}">${tot ? 'Continuar con' : 'Comenzar con'} ${a === 1 && sg[0] === 'recordar' ? 'prerrequisitos' : sg[1].toLowerCase()}, ${sg[2]} min</a><a class="boton" href="#repaso">Repasar tarjetas</a></div></section>
+      cuerpo.innerHTML = `<section class="banda hoy"><div><h2>Semana ${a}. ${esc(da.titulo)}</h2><p>${T(da.meta)}</p></div><div class="fila"><a class="boton pri" href="#semana-${a}-${sg[0]}">${tot ? 'Continuar con' : 'Comenzar con'} ${a === 1 && sg[0] === 'recordar' ? 'prerrequisitos' : sg[1].toLowerCase()}, ${MIN(a, sg)} min</a><a class="boton" href="#repaso">Repasar tarjetas</a></div></section>
       <section class="banda campo"><h2>Programa de 16 semanas</h2><p class="ini"><label for="ini">Lunes de la primera semana de clases</label> <input type="date" id="ini" value="${esc(E.D.avance.ini?.f || '')}"></p>${PARTES.map(([p, q, t]) => `<h3 class="parte">${t}</h3><ol class="prog">${Object.values(D).filter(d => d.n >= p && d.n <= q).map(d => `<li><a href="#semana-${d.n}"><b class="num">${d.n}</b><span class="tit">${esc(d.titulo)}${fecha(d.n) ? ` <small>${fecha(d.n)}</small>` : ''}</span><span class="segm" aria-label="${cuantas(d.n)} de ${NE} estaciones">${EST.map(e => `<i class="${hecha(d.n, e[0]) ? 'on' : ''}"></i>`).join('')}</span></a><ul>${Teoria.titulos(d.n).map(t => `<li>${T(t)}</li>`).join('')}<li class="prg">Programa ${esc(d.prog)}</li>${TI.sim[d.n] ? `<li><a class="lsim" href="#simulacros-${d.n}">${esc(TI.sim[d.n].t)}</a></li>` : ''}</ul></li>`).join('')}</ol>`).join('')}</section>
       <section class="banda"><h2>Tres sesiones de 2 horas por semana</h2><table class="ruta"><tbody>
       <tr><th scope="row">Sesión 1</th><td class="min">15 + 105 min</td><td>Repaso con tarjetas y primera parte de la teoría, con lápiz y papel al lado</td></tr>
       <tr><th scope="row">Sesión 2</th><td class="min">35 + 60 + 25 min</td><td>Final de la teoría, reconstrucción de las demostraciones principales y primer problema</td></tr>
       <tr><th scope="row">Sesión 3</th><td class="min">65 + 35 + 20 min</td><td>Problemas prioritarios, programa en Python y síntesis escrita</td></tr></tbody></table>
-      <p>En las semanas con simulacro (6, 10, 14 y 16) este ocupa la sesión 3 y los problemas quedan como repaso.</p><p class="nota" id="donde"></p></section>`;
+      <p>Es la distribución habitual. Las semanas con más teoría dedican menos tiempo a las demás estaciones, y el total es siempre de 6 horas. En las semanas con simulacro (6, 10, 14 y 16) este ocupa la sesión 3 y los problemas quedan como repaso.</p><p class="nota" id="donde"></p></section>`;
       $('#ini').onchange = ev => { E.guardar('avance', 'ini', { f: ev.target.value }); };
       const p = $('#donde'), S = 'El avance se guarda sólo en este dispositivo.'; p.textContent = S; SINRED.lista.then(v => { if (v && p.isConnected) p.textContent = S + ' La aplicación ya está disponible sin conexión.'; });
       const ins = nodo('<div><h2 class="sep">Instalación</h2><p>La aplicación instalada abre con su propio ícono y en su propia ventana, con o sin conexión.</p><div class="fila"></div></div>'), vi = () => { ins.hidden = !SINRED.oferta; }; p.parentNode.append(ins); vi(); SINRED.avisa = vi;
@@ -6306,7 +6723,7 @@ En menos de 220 palabras, indica primero si el argumento es correcto, incompleto
     },
     semana(n, est) {
       const d = D[n]; cuerpo.dataset.sem = n; if (!est) est = (EST.find(e => !hecha(n, e[0])) || EST[0])[0];
-      cuerpo.innerHTML = `<section class="cab banda"><p class="cual">Semana ${n} de ${NS}</p><h1>${esc(d.titulo)}</h1><p>${T(d.meta)}</p></section><nav class="est scroll" aria-label="Estaciones de la semana">${EST.map(e => `<a href="#semana-${n}-${e[0]}" data-e="${e[0]}" ${e[0] === est ? 'aria-current="step"' : ''}>${e[1]}<small>${e[2]} min</small></a>`).join('')}</nav><section class="banda estacion ${est === 'teoria' ? 'leccion' : ''}"></section><section class="banda pie"><button type="button" id="hecha"></button><div class="fila">${n > 1 ? `<a class="boton" href="#semana-${n - 1}">Semana ${n - 1}</a>` : ''}${n < NS ? `<a class="boton" href="#semana-${n + 1}">Semana ${n + 1}</a>` : ''}</div></section>`;
+      cuerpo.innerHTML = `<section class="cab banda"><p class="cual">Semana ${n} de ${NS}</p><h1>${esc(d.titulo)}</h1><p>${T(d.meta)}</p></section><nav class="est scroll" aria-label="Estaciones de la semana">${EST.map(e => `<a href="#semana-${n}-${e[0]}" data-e="${e[0]}" ${e[0] === est ? 'aria-current="step"' : ''}>${e[1]}<small>${MIN(n, e)} min</small></a>`).join('')}</nav><section class="banda estacion ${est === 'teoria' ? 'leccion' : ''}"></section><section class="banda pie"><button type="button" id="hecha"></button><div class="fila">${n > 1 ? `<a class="boton" href="#semana-${n - 1}">Semana ${n - 1}</a>` : ''}${n < NS ? `<a class="boton" href="#semana-${n + 1}">Semana ${n + 1}</a>` : ''}</div></section>`;
       const c = $('.estacion', cuerpo), b = $('#hecha'), pinta = () => { b.textContent = hecha(n, est) ? 'Estación completada. Desmarcar' : 'Marcar esta estación como completada'; b.hidden = est === 'teoria' && !hecha(n, est); $$('.est a', cuerpo).forEach(a => a.classList.toggle('ya', hecha(n, a.dataset.e))); }; b.onclick = () => marca(n, est, !hecha(n, est)); ES[est](c, d); pinta(); alCambiar(c, 'avance', pinta);
       const cur = $('.est [aria-current]', cuerpo), nv = $('.est', cuerpo); nv.scrollLeft = cur.offsetLeft - 16;
     },
