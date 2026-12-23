@@ -118,7 +118,7 @@ body{--pega:var(--cab,53px)}body:has(.est){--pega:calc(var(--cab,53px) + 58px)}h
 @media(min-width:1060px){.capi{grid-template-columns:250px minmax(0,1fr);gap:64px;align-items:start}.conte{position:sticky;top:calc(var(--pega) + 26px)}}
 .texto{max-width:760px;font-size:17.5px;line-height:1.66;hyphens:auto}.texto p{max-width:none;margin-bottom:.95em}.texto .katex{font-size:1.06em}
 .sec{scroll-margin-top:calc(var(--pega) + 12px)}.sec+.sec,.princ{margin-top:58px}.sec>h2,.princ>h2{font-size:clamp(24px,3.2vw,30px);line-height:1.15;margin-bottom:.7em;hyphens:none}.nsec{font-style:normal;color:var(--vino);font-weight:600;margin-right:.15em}
-.texto em{font-style:italic;font-weight:600}.texto :is(ol,ul):not(.laboratorio *){padding-left:1.45em;margin:0 0 1em}.texto li:not(.laboratorio *){margin-bottom:.5em;padding-left:.2em}.texto li::marker{color:var(--vino);font-weight:600}
+.texto em{font-style:italic;font-weight:600}.texto :is(ol,ul):not(.laboratorio *){padding-left:1.45em;margin:0 0 1em}.texto li:not(.laboratorio *){margin-bottom:.5em;padding-left:.2em}.res>:last-child>li:last-child{margin-bottom:0}.texto li::marker{color:var(--vino);font-weight:600}
 .ec{display:flex;align-items:center;gap:12px;margin:0 0 1em;scroll-margin-top:calc(var(--pega) + 80px)}.ec .f{flex:1;padding:3px 0}.ec .f .katex-display,.ec .f .katex-display>.katex{text-align:center}.ec .f .katex-display{margin:.15em 0}.nume{flex:none;color:var(--suave);font-variant-numeric:tabular-nums;font-size:16px}
 .res,.expe,.chk,.figt{margin:1.5em 0;scroll-margin-top:calc(var(--pega) + 16px)}.res>:last-child,.expe>:last-child,.dem>:last-child,.soluc>:last-child{margin-bottom:0}
 .rot{margin-bottom:.35em;hyphens:none}.rot b{color:var(--vino)}.rot .nom{font-weight:600}
@@ -1947,7 +1947,7 @@ Para $a(u,v)=\int_0^1u'v'\,dx$ en $H^1_0(0,1)$ se cumple $\|u-u_h\|\le\frac h{\s
 :::
 :::dem
 Sea $e=u-u_h$ y sea $\phi\in H^1_0$ la solución del *problema dual* $-\phi''=e$. Entonces $\phi\in H^2$ y $\|\phi''\|=\|e\|$. Como $e$ se anula en los extremos,
-$$ \|e\|^2=\int_0^1e\,(-\phi'')\,dx=a(e,\phi)=a(e,\phi-I_h\phi)\le\|e'\|\,\|(\phi-I_h\phi)'\|\le\|e'\|\,\frac h{\sqrt2}\,\|\phi''\|=\frac h{\sqrt2}\,\|e'\|\,\|e\|. $$
+$$ \|e\|^2=\int_0^1e\,(-\phi'')\,dx=a(e,\phi)=a(e,\phi-I_h\phi)\le\|e'\|\,\|(\phi-I_h\phi)'\|\le\frac h{\sqrt2}\,\|e'\|\,\|e\|. $$
 La tercera igualdad es la ortogonalidad de Galerkin. Se simplifica $\|e\|$ y se usa @eq:apriori con $M=\alpha=1$.
 :::
 El ingrediente oculto es la *regularidad elíptica* $\|\phi''\|\le C\|e\|$. En una dimensión es trivial, pero en dos falla en dominios no convexos, y con ella se pierde parte del orden adicional.
@@ -2558,7 +2558,7 @@ Se busca la temperatura estacionaria $u$ de un disipador que ocupa $\Omega=(0,2)
 5. Refine, construya una tabla con la temperatura mínima y el flujo, y estime las tasas.
 
 :::obs[expo] Regularidad en el proyecto
-En el vértice $(1,1)$ concurren una esquina entrante de $270^\circ$ con condiciones de tipo Neumann y la interfaz entre los materiales. Al buscar soluciones locales $r^a\Phi(\theta)$ con las condiciones @eq:salto en la interfaz se llega a $\tan(a\pi)+5\tan(a\pi/2)=0$, cuya menor raíz positiva es $a\approx0.553$, inferior al valor $\tfrac23$ del caso homogéneo. La discontinuidad del coeficiente empeora la regularidad, y no cabe esperar orden $2$ en ninguna de las cantidades pedidas. El flujo converge mejor que la temperatura. Como $u=1$ en la base y $u_e=0$, el flujo entrante es $Q=a(u,u)$, y el argumento del @carga entrega $Q_h-Q=\|u-u_h\|_a^2$. Se aproxima por exceso y con el doble del orden de la norma de energía, $2a\approx1.11$.
+En el vértice $(1,1)$ concurren una esquina entrante de $270^\circ$ con condiciones de tipo Neumann y la interfaz entre los materiales. Al buscar soluciones locales $r^a\Phi(\theta)$ con las condiciones @eq:salto en la interfaz se llega a $\tan(a\pi)+5\tan(a\pi/2)=0$, cuya menor raíz positiva es $a\approx0.553$, inferior al valor $\tfrac23$ del caso homogéneo. La discontinuidad del coeficiente empeora la regularidad, y no cabe esperar orden $2$ en ninguna de las cantidades pedidas. Como $u=1$ en la base y $u_e=0$, el flujo entrante es $Q=a(u,u)$, y el argumento del @carga entrega $Q_h-Q=\|u-u_h\|_a^2$. Se aproxima por exceso y con el doble del orden de la norma de energía, $2a\approx1.11$.
 :::
 
 :::chk
