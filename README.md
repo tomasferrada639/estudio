@@ -1,13 +1,21 @@
 # Estudio
 
-Material de estudio interactivo, organizado en una carpeta por ramo.
+Material de estudio interactivo, separado en cursos universitarios e idiomas.
+
+## Universidad
 
 | Ramo | Carpeta | Abrir |
 |---|---|---|
-| Elementos finitos | `elementos-finitos` | [Abrir el taller](https://tomasferrada639.github.io/estudio/elementos-finitos/) |
-| Teoría de integración | `teoria-de-integracion` | [Abrir el taller](https://tomasferrada639.github.io/estudio/teoria-de-integracion/) |
-| Optimización | `optimizacion` | [Abrir el taller](https://tomasferrada639.github.io/estudio/optimizacion/) |
-| Inferencia estadística | `inferencia-estadistica` | [Abrir el taller](https://tomasferrada639.github.io/estudio/inferencia-estadistica/) |
-| Programación avanzada | `programacion-avanzada` | [Abrir el taller](https://tomasferrada639.github.io/estudio/programacion-avanzada/) |
+| Elementos finitos | `universidad/elementos-finitos` | [Abrir el taller](https://tomasferrada639.github.io/estudio/universidad/elementos-finitos/) |
+| Teoría de integración | `universidad/teoria-de-integracion` | [Abrir el taller](https://tomasferrada639.github.io/estudio/universidad/teoria-de-integracion/) |
+| Optimización | `universidad/optimizacion` | [Abrir el taller](https://tomasferrada639.github.io/estudio/universidad/optimizacion/) |
+| Inferencia estadística | `universidad/inferencia-estadistica` | [Abrir el taller](https://tomasferrada639.github.io/estudio/universidad/inferencia-estadistica/) |
+| Programación avanzada | `universidad/programacion-avanzada` | [Abrir el taller](https://tomasferrada639.github.io/estudio/universidad/programacion-avanzada/) |
 
-Cada taller se puede instalar desde el navegador y funciona sin conexión después de abrirlo una vez con internet.
+## Idiomas
+
+| Idioma | Carpeta | Abrir |
+|---|---|---|
+| Italiano, de cero a B1 | `idiomas/italiano` | [Abrir el curso](https://tomasferrada639.github.io/estudio/idiomas/italiano/) |
+
+Cada curso se puede instalar desde el navegador y funciona sin conexión después de abrirlo una vez con internet. En italiano, el audio de cada estación queda guardado al escucharlo, o se puede bajar completo desde la Libreta.

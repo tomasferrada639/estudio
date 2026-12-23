@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Página no encontrada</title>
+<script>
+// Los talleres universitarios se movieron a la carpeta universidad. Los enlaces antiguos llegan aquí y siguen al lugar nuevo
+const m = location.pathname.match(/^(.*?\/)(elementos-finitos|teoria-de-integracion|optimizacion|inferencia-estadistica|programacion-avanzada)(\/.*)?$/);
+if (m && !m[1].endsWith('/universidad/')) location.replace(m[1] + 'universidad/' + m[2] + (m[3] || '/') + location.search + location.hash);
+</script>
+<style>:root{color-scheme:light dark}body{font:18px/1.5 system-ui,sans-serif;max-width:34em;margin:18vh auto;padding:0 20px}</style>
+</head>
+<body>
+<h1>Esta página no existe</h1>
+<p>Los cursos están en <a href="/estudio/">el inicio del repositorio</a>, separados en universidad e idiomas.</p>
+</body>
+</html>
