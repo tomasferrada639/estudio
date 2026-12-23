@@ -417,7 +417,8 @@ l = integral(lambda x: f(x) * v(x), n)` }
     ['2-6', 'Enuncie la desigualdad de Poincaré con sus hipótesis.', R`Existe $C$ tal que $\|u\|\le C\|u'\|$ para toda $u\in H^1(0,1)$ que se anula en al menos un extremo. Es falsa para las constantes.`],
     ['2-7', '¿Qué términos agrega una condición de Robin en $x=1$?', R`$\beta\,u(1)v(1)$ en $a(u,v)$ y $\beta\,u_e\,v(1)$ en $\ell(v)$.`],
     ['2-8', '¿Dónde se usa la simetría de $a$ en la equivalencia con el problema de minimización?', 'Al agrupar los términos cruzados $a(u,v)+a(v,u)=2a(u,v)$. Sin simetría la formulación débil no es la ecuación de Euler–Lagrange de un funcional cuadrático asociado a $a$.'],
-    ['2-9', '¿Cómo se recupera el problema fuerte a partir de la formulación débil?', 'Se integra por partes en sentido inverso. Las funciones test con soporte compacto entregan la ecuación en el dominio, y las restantes entregan la condición natural.']
+    ['2-9', '¿Cómo se recupera el problema fuerte a partir de la formulación débil?', 'Se integra por partes en sentido inverso. Las funciones test con soporte compacto entregan la ecuación en el dominio, y las restantes entregan la condición natural.'],
+    ['2-10', '¿Por qué una carga puntual es admisible en una dimensión?', R`Porque $v\mapsto v(x_0)$ es continua en $H^1(0,1)$, es decir, pertenece a $V'$. En dos o más dimensiones deja de serlo.`]
   ],
   explica: [
     { id: 'e2', c: 'Explique por qué la formulación débil es equivalente a la fuerte cuando los datos son regulares y qué se gana al adoptarla como definición de solución.', r: ['La igualdad se exige para toda función test y no para una en particular', 'Si el residuo no fuera nulo en un punto, una función test concentrada en torno a él lo detectaría (lema fundamental del cálculo de variaciones)', 'Sólo intervienen derivadas de primer orden de la solución', 'Se admiten soluciones que no son dos veces derivables, como la de coeficientes discontinuos, y subespacios de funciones lineales a trozos'], m: R`Si $u$ es regular y satisface la formulación débil, al integrar por partes se obtiene $\int(-(k\,u')'-f)\,v=0$ para toda $v$ con soporte compacto. El lema fundamental implica que el residuo es nulo en cada punto, porque de lo contrario bastaría una $v$ positiva con soporte donde el residuo no cambia de signo. La ventaja de la formulación débil es que sólo contiene derivadas de primer orden y tiene sentido en $H^1$. Por eso admite coeficientes discontinuos y permite usar funciones lineales a trozos como aproximación.` }
@@ -427,7 +428,7 @@ l = integral(lambda x: f(x) * v(x), n)` }
   titulo: 'El método de Galerkin y el espacio de elementos finitos',
   corto: 'El método de Galerkin',
   meta: 'Se restringe el problema variacional a un subespacio de dimensión finita, se construye la base nodal $P_1$ y se demuestra en qué sentido la solución discreta es óptima.',
-  esencial: [R`El problema discreto equivale al sistema $KU=F$ con $K_{ij}=a(\varphi_j,\varphi_i)$ y $F_i=\ell(\varphi_i)$. Si $a$ es simétrica y coerciva, $K$ es simétrica y definida positiva.`, R`Ortogonalidad de Galerkin, $a(u-u_h,v_h)=0$ para toda $v_h\in V_h$.`, R`En el caso simétrico $u_h$ es la mejor aproximación de $u$ en $V_h$ según la norma de energía, y $\|u-u_h\|_a^2=2\,(E[u_h]-E[u])$.`, "Para $-u''=f$ en una dimensión y con cargas exactas, $u_h$ coincide con $u$ en los nodos. La propiedad no se extiende a dimensiones superiores."],
+  esencial: [R`El problema discreto equivale al sistema $KU=F$ con $K_{ij}=a(\varphi_j,\varphi_i)$ y $F_i=\ell(\varphi_i)$. Si $a$ es simétrica y coerciva, $K$ es simétrica y definida positiva.`, R`Ortogonalidad de Galerkin, $a(u-u_h,v_h)=0$ para toda $v_h\in V_h$.`, R`En el caso simétrico $u_h$ es la mejor aproximación de $u$ en $V_h$ según la norma de energía, y $\|u-u_h\|_a^2=2\,(E[u_h]-E[u])=\ell(u)-\ell(u_h)$.`, "Para $-u''=f$ en una dimensión y con cargas exactas, $u_h$ coincide con $u$ en los nodos. La propiedad no se extiende a dimensiones superiores."],
   deriv: [
     { id: '3a', t: 'Del problema discreto al sistema lineal', meta: R`Obtener $KU=F$ a partir de $a(u_h,v_h)=\ell(v_h)$.`, pasos: [
       { m: R`u_h=\sum_{j=1}^nU_j\,\varphi_j`, p: 'Se expresa $u_h$ en la base de $V_h$. Las incógnitas son los coeficientes $U_j$.' },
@@ -516,7 +517,8 @@ elif abs(i - j) == 1:
     ['3-6', 'Enuncie la ortogonalidad de Galerkin e indique cómo se obtiene.', R`$a(u-u_h,v_h)=0$ para toda $v_h\in V_h$. Se restan el problema continuo, evaluado en $v_h\in V_h\subset V$, y el discreto.`],
     ['3-7', '¿Bajo qué condiciones $u_h$ es exacta en los nodos?', "En una dimensión, para $-u''=f$ y con cargas integradas exactamente. La demostración requiere que la función de Green con polo en un nodo pertenezca a $V_h$."],
     ['3-8', '¿En qué sentido $u_h$ es óptima si $a$ es simétrica y coerciva?', R`Es la proyección ortogonal de $u$ sobre $V_h$ respecto de $a$, es decir, minimiza $\|u-v_h\|_a$ entre las $v_h\in V_h$.`],
-    ['3-9', R`Calcule el gradiente de $E(U)=\tfrac12U^TKU-F^TU$.`, R`$\nabla E(U)=KU-F$, el residuo algebraico, siempre que $K$ sea simétrica.`]
+    ['3-9', R`Calcule el gradiente de $E(U)=\tfrac12U^TKU-F^TU$.`, R`$\nabla E(U)=KU-F$, el residuo algebraico, siempre que $K$ sea simétrica.`],
+    ['3-10', R`¿Cuánto vale $\ell(u)-\ell(u_h)$ si $a$ es simétrica?`, R`$\|u-u_h\|_a^2$. Por eso $\ell(u)$ converge con el doble del orden de la norma de energía.`]
   ],
   explica: [
     { id: 'e3', c: 'Explique en qué sentido la solución de Galerkin es una proyección ortogonal, qué hipótesis se requieren y qué consecuencia tiene para reducir el error.', r: ['El error $u-u_h$ es ortogonal a $V_h$ respecto de la forma bilineal $a$', 'Se requiere que $a$ sea simétrica y definida positiva para que defina un producto interno', 'Por Pitágoras, $u_h$ minimiza la distancia a $u$ en norma de energía, que no es la norma uniforme ni la de $L^2$', 'Para reducir el error en esa norma hay que ampliar el subespacio, refinando la malla o elevando el grado'], m: R`Al restar los problemas continuo y discreto se obtiene $a(u-u_h,v_h)=0$ para toda $v_h\in V_h$. Si $a$ es simétrica y coerciva, define un producto interno y esa igualdad caracteriza la proyección ortogonal de $u$ sobre $V_h$. Por el teorema de Pitágoras ninguna otra función de $V_h$ está más cerca de $u$ en la norma $\|v\|_a=\sqrt{a(v,v)}$. Para una malla fija no es posible mejorar la aproximación en esa norma, y el error sólo disminuye al ampliar $V_h$.` }
@@ -660,7 +662,8 @@ b = F[1:] - K[1:, 0] * g0` }
     ['4-6', '¿En qué consiste la prueba de la parcela y qué resultado debe entregar?', 'En resolver un problema cuya solución exacta es lineal. Como pertenece a $V_h$, la solución discreta debe coincidir con ella salvo redondeo.'],
     ['4-7', 'Grado de exactitud de la cuadratura de Gauss con $m$ puntos.', '$2m-1$. Los $m$ puntos son las raíces del polinomio de Legendre de grado $m$.'],
     ['4-8', '¿Qué representan las reacciones $R=KU-F$ en los nodos de Dirichlet?', 'El flujo entrante que se requiere para mantener el valor prescrito. Satisfacen el balance global de forma exacta.'],
-    ['4-9', '¿Qué ocurre si la interfaz entre dos materiales queda en el interior de un elemento?', '$u$ no pertenece a $H^2$ en ese elemento y la función lineal no representa el quiebre, por lo que la tasa se reduce. La malla debe ajustarse a la interfaz.']
+    ['4-9', '¿Qué ocurre si la interfaz entre dos materiales queda en el interior de un elemento?', '$u$ no pertenece a $H^2$ en ese elemento y la función lineal no representa el quiebre, por lo que la tasa se reduce. La malla debe ajustarse a la interfaz.'],
+    ['4-10', '¿Cómo se verifica que un elemento finito es unisolvente?', R`Se comprueba que hay tantos grados de libertad como $\dim P$ y que sólo la función nula los anula a todos.`]
   ],
   explica: [
     { id: 'e4', c: 'Un programa contiene la asignación K[i, j] = Ke[a][b] en lugar de acumular. Explique el error, sus efectos y la prueba que permite detectarlo sin conocer la solución exacta.', r: ['La integral sobre el dominio es la suma de las integrales por elemento, y un nodo compartido recibe un aporte de cada elemento que lo contiene', 'Al asignar se pierde el aporte del elemento anterior', 'Las filas de $K$ correspondientes a nodos interiores dejan de sumar cero', R`La identidad $K\mathbf 1=0$ se comprueba sin conocer la solución, porque las constantes tienen energía nula`], m: R`La forma bilineal es la suma de las integrales sobre los elementos, de modo que la entrada $K_{ii}$ de un nodo interior reúne los aportes de los dos elementos que lo contienen. Al asignar, el segundo aporte reemplaza al primero y la diagonal queda incompleta. El programa se ejecuta sin errores y entrega una solución incorrecta. Se detecta verificando que $K\mathbf 1=0$ antes de imponer condiciones de borde, lo que es consecuencia de $a(1,\varphi_i)=0$.` }
@@ -670,7 +673,7 @@ b = F[1:] - K[1:, 0] * g0` }
   titulo: 'Análisis de convergencia',
   corto: 'Teoría del error',
   meta: 'Se demuestran el teorema de Lax–Milgram, el lema de Céa y las estimaciones a priori en $H^1$ y en $L^2$, y se deduce de ellas un procedimiento para verificar programas.',
-  esencial: [R`Lax–Milgram. Si $a$ es continua y coerciva en un espacio de Hilbert y $\ell$ es continua, existe una única solución y $\|u\|_V\le\|\ell\|_{V'}/\alpha$. No se requiere simetría.`, R`Céa. $\|u-u_h\|_V\le\dfrac M\alpha\displaystyle\inf_{v_h\in V_h}\|u-v_h\|_V$.`, R`Si $u\in H^2$, los elementos $P_1$ satisfacen $\|(u-u_h)'\|\le Ch\,\|u''\|$ y $\|u-u_h\|\le Ch^2\|u''\|$.`, 'El orden adicional en $L^2$ proviene de un argumento de dualidad y requiere regularidad $H^2$ del problema dual.', R`El orden experimental $p\approx\log_2\big(e(h)/e(h/2)\big)$ debe coincidir con el teórico. Una discrepancia indica un error de programación o una hipótesis que no se cumple.`],
+  esencial: [R`Lax–Milgram. Si $a$ es continua y coerciva en un espacio de Hilbert y $\ell$ es continua, existe una única solución y $\|u\|_V\le\|\ell\|_{V'}/\alpha$. No se requiere simetría.`, R`El residuo de cualquier $w\in V$, medido en la norma dual, equivale al error.`, R`Céa. $\|u-u_h\|_V\le\dfrac M\alpha\displaystyle\inf_{v_h\in V_h}\|u-v_h\|_V$.`, R`Si $u\in H^2$, los elementos $P_1$ satisfacen $\|(u-u_h)'\|\le Ch\,\|u''\|$ y $\|u-u_h\|\le Ch^2\|u''\|$.`, 'El orden adicional en $L^2$ proviene de un argumento de dualidad y requiere regularidad $H^2$ del problema dual.', R`El orden experimental $p\approx\log_2\big(e(h)/e(h/2)\big)$ debe coincidir con el teórico. Una discrepancia indica un error de programación o una hipótesis que no se cumple.`],
   deriv: [
     { id: '5a', t: 'Lema de Céa', meta: R`Con $a$ continua y coerciva, demostrar que $\|u-u_h\|_V\le\frac M\alpha\|u-v_h\|_V$ para todo $v_h\in V_h$.`, pasos: [
       { m: R`\alpha\,\|u-u_h\|^2\le a(u-u_h,\,u-u_h)`, p: R`Coercividad aplicada a $u-u_h\in V$.`, q: '¿Qué hipótesis se utiliza en la primera desigualdad?', o: ['La coercividad', 'La continuidad', 'La simetría'] },
@@ -687,20 +690,20 @@ b = F[1:] - K[1:, 0] * g0` }
       { m: R`e(x)=\tfrac12\,u''(\xi)\,(x-a)(x-b)`, p: 'Se despeja $e(x)$.' },
       { m: R`|e(x)|\le\tfrac12\max|u''|\cdot\tfrac{h^2}4=\tfrac{h^2}8\max|u''|`, p: R`El producto $|(x-a)(x-b)|$ alcanza su máximo $\tfrac{h^2}4$ en el punto medio.`, q: '¿Dónde es máximo $|(x-a)(x-b)|$?', o: ['En el punto medio', 'En los extremos', 'A un tercio de cada extremo'] }
     ], idea: "El error depende únicamente de la curvatura. La cota justifica refinar donde $|u''|$ es grande, principio en que se basa la adaptividad." },
-    { id: '5c', t: 'Error de interpolación en la seminorma $H^1$', meta: R`Para $u\in H^2$, demostrar que $\|(u-I_hu)'\|\le h\,\|u''\|$.`, pasos: [
-      { m: R`e(a)=e(b)=0\ \Rightarrow\ e'(\xi)=0\ \text{para algún }\xi`, p: 'Teorema de Rolle, aplicable porque el error de interpolación se anula en ambos extremos.', q: '¿Qué teorema se utiliza?', o: ['El teorema de Rolle', 'El teorema de Riesz', 'El teorema de la divergencia'] },
-      { m: R`e'(x)=\int_\xi^xe''\,ds=\int_\xi^xu''\,ds`, p: "Teorema fundamental del cálculo. Además $e''=u''$ en el elemento, porque $I_hu$ es lineal." },
-      { m: R`|e'(x)|^2\le h\int_a^b(u'')^2\,ds`, p: 'Cauchy–Schwarz con la función $1$ en un intervalo de largo menor o igual que $h$.' },
-      { m: R`\int_a^b(e')^2dx\le h^2\int_a^b(u'')^2\,ds`, p: 'Se integra en $x$ sobre el elemento, lo que aporta el segundo factor $h$.' },
-      { m: R`\|e'\|\le h\,\|u''\|`, p: 'Se suma sobre los elementos y se extrae la raíz.' }
-    ], idea: R`Combinada con el lema de Céa entrega la estimación a priori $\|(u-u_h)'\|\le\frac M\alpha\,h\,\|u''\|$.` },
-    { id: '5d', t: 'Estimación en $L^2$ por dualidad (Aubin–Nitsche)', meta: R`Demostrar que $\|u-u_h\|\le h\,\|(u-u_h)'\|$ para $-u''=f$ con Dirichlet homogéneo.`, pasos: [
+    { id: '5c', t: 'Error de interpolación en la seminorma $H^1$', meta: R`Sea $u\in H^2$ y sea $h_e$ el largo de un elemento. Demostrar que en él $\|(u-I_hu)'\|\le\frac{h_e}{\sqrt2}\,\|u''\|$, pasando por el elemento de referencia.`, pasos: [
+      { m: R`w(s)=\eta(x_{e-1}+h_e\,s),\qquad w(0)=w(1)=0`, p: R`Con $\eta=u-I_hu$, se traslada el error al elemento de referencia $[0,1]$. Se anula en los extremos porque el interpolante es exacto en los nodos.` },
+      { m: R`w'(\xi)=0\ \Rightarrow\ |w'(s)|^2=\Big|\int_\xi^sw''\,dt\Big|^2\le|s-\xi|\,\|w''\|^2`, p: R`Teorema de Rolle y Cauchy–Schwarz con la función $1$ en el intervalo de extremos $\xi$ y $s$.`, q: R`¿Qué teorema asegura la existencia de $\xi$?`, o: ['El teorema de Rolle', 'El teorema de Riesz', 'El teorema de la divergencia'] },
+      { m: R`\|w'\|^2\le\|w''\|^2\int_0^1|s-\xi|\,ds\le\tfrac12\,\|w''\|^2`, p: R`Se integra en $s$. La integral vale $\tfrac12\big(\xi^2+(1-\xi)^2\big)$, que es a lo más $\tfrac12$. En esta desigualdad no aparece $h_e$.` },
+      { m: R`w'=h_e\,\eta',\qquad w''=h_e^2\,u'',\qquad dx=h_e\,ds`, p: R`Regla de la cadena. Cada derivada aporta un factor $h_e$, y $\eta''=u''$ en el elemento.`, q: R`¿Por qué $\eta''=u''$ en el elemento?`, o: ['Porque $I_hu$ es lineal en él', R`Porque $\eta$ se anula en los nodos`, 'Porque $u$ es la solución exacta'] },
+      { m: R`h_e\,\|\eta'\|^2\le\tfrac12\,h_e^3\,\|u''\|^2\ \Rightarrow\ \|\eta'\|\le\frac{h_e}{\sqrt2}\,\|u''\|`, p: 'Se sustituye y se simplifica. Toda la dependencia respecto de $h_e$ proviene del cambio de variable.' }
+    ], idea: 'Es el argumento de homogeneidad. En varias dimensiones se repite sin cambios, y sólo se reemplaza la desigualdad en el elemento de referencia.' },
+    { id: '5d', t: 'Estimación en $L^2$ por dualidad (Aubin–Nitsche)', meta: R`Demostrar que $\|u-u_h\|\le\frac h{\sqrt2}\,\|(u-u_h)'\|$ para $-u''=f$ con Dirichlet homogéneo.`, pasos: [
       { m: R`e=u-u_h,\qquad-\phi''=e,\quad\phi(0)=\phi(1)=0`, p: 'Se define el problema dual, que tiene al error como dato. No se resuelve numéricamente, sólo interviene en la demostración.' },
       { m: R`\|e\|^2=\int e\cdot e\,dx=\int e\,(-\phi'')\,dx`, p: R`Se sustituye uno de los factores $e$ por $-\phi''$.` },
       { m: R`=\int e'\,\phi'\,dx=a(e,\phi)`, p: 'Integración por partes. El término de borde es nulo porque $e(0)=e(1)=0$.' },
       { m: R`=a(e,\ \phi-I_h\phi)`, p: R`Como $I_h\phi\in V_h$, la ortogonalidad de Galerkin permite restarla.`, q: R`¿Por qué se puede restar $I_h\phi$?`, o: [R`Porque $a(e,v_h)=0$ para toda $v_h\in V_h$`, R`Porque $I_h\phi=0$`, R`Porque $\phi$ es lineal`] },
-      { m: R`\le\|e'\|\,\|(\phi-I_h\phi)'\|\le\|e'\|\;h\,\|\phi''\|`, p: R`Cauchy–Schwarz y la estimación de interpolación aplicada a $\phi\in H^2$.` },
-      { m: R`=h\,\|e'\|\,\|e\|\ \Rightarrow\ \|e\|\le h\,\|e'\|\le h^2\|u''\|`, p: R`Como $\|\phi''\|=\|e\|$, se simplifica un factor. El otro factor $h$ proviene de la estimación de $\|e'\|$.`, q: '¿De dónde provienen las dos potencias de $h$?', o: [R`Una de aproximar $\phi$ y otra de aproximar $u$`, 'Ambas de aproximar $u$', 'Del error de cuadratura'] }
+      { m: R`\le\|e'\|\,\|(\phi-I_h\phi)'\|\le\|e'\|\;\frac h{\sqrt2}\,\|\phi''\|`, p: R`Cauchy–Schwarz y la estimación de interpolación aplicada a $\phi\in H^2$.` },
+      { m: R`=\frac h{\sqrt2}\,\|e'\|\,\|e\|\ \Rightarrow\ \|e\|\le\frac h{\sqrt2}\,\|e'\|\le\frac{h^2}2\,\|u''\|`, p: R`Como $\|\phi''\|=\|e\|$, se simplifica un factor. El otro factor $h$ proviene de la estimación de $\|e'\|$.`, q: '¿De dónde provienen las dos potencias de $h$?', o: [R`Una de aproximar $\phi$ y otra de aproximar $u$`, 'Ambas de aproximar $u$', 'Del error de cuadratura'] }
     ], idea: 'El orden adicional proviene de la regularidad $H^2$ del problema dual y de la ortogonalidad de Galerkin. Si la regularidad falla, se pierde parte de la ganancia.' },
     { id: '5e', t: 'La contracción en el teorema de Lax–Milgram', meta: R`Mostrar que $T(w)=w-\rho(Aw-b)$ es una contracción si $\rho=\alpha/M^2$.`, pasos: [
       { m: R`a(w,v)=(Aw,v),\qquad\ell(v)=(b,v)`, p: 'Teorema de representación de Riesz en el espacio de Hilbert $V$.' },
@@ -710,12 +713,13 @@ b = F[1:] - K[1:, 0] * g0` }
       { m: R`\le\big(1-2\rho\alpha+\rho^2M^2\big)\,\|d\|^2`, p: 'Se acota el término central con la coercividad y el último con la continuidad.', q: '¿Qué hipótesis acota el término central?', o: ['La coercividad', 'La continuidad', 'La simetría'] },
       { m: R`\rho=\frac\alpha{M^2}\ \Rightarrow\ 1-\frac{\alpha^2}{M^2}<1`, p: R`El valor $\rho=\alpha/M^2$ minimiza el factor, que resulta menor que $1$. Por el teorema del punto fijo de Banach existe un único punto fijo.` }
     ], idea: 'La coercividad y la continuidad bastan para obtener existencia y unicidad por el teorema de Banach. La simetría no se utiliza.' },
-    { id: '5f', t: 'Orden experimental de convergencia', meta: 'Despejar $p$ a partir de los errores en dos mallas.', pasos: [
-      { m: R`e(h)\approx C\,h^p`, p: 'Es el comportamiento asintótico que predice la teoría, con $C$ independiente de $h$.' },
-      { m: R`\frac{e(h)}{e(h/2)}\approx\frac{C\,h^p}{C\,(h/2)^p}=2^p`, p: 'El cociente elimina la constante $C$.', q: '¿Con qué propósito se dividen los errores?', o: ['Eliminar la constante desconocida', 'Reducir el error de redondeo', 'Obtener la solución exacta'] },
-      { m: R`p\approx\log_2\frac{e(h)}{e(h/2)}`, p: 'Se toma logaritmo en base $2$. Un cociente igual a $4$ corresponde a orden $2$.' },
-      { m: R`\log e=\log C+p\,\log h`, p: 'En escala logarítmica la dependencia es lineal con pendiente $p$, y por eso los errores se representan en esos ejes.' }
-    ], idea: 'Un error pequeño no es evidencia de corrección. La coincidencia de la tasa observada con la teórica sí lo es.' },
+    { id: '5f', t: 'El residuo mide el error', meta: R`Con $a$ continua y coerciva y $r_w(v)=a(w,v)-\ell(v)$, demostrar que $\alpha\|u-w\|_V\le\|r_w\|_{V'}\le M\|u-w\|_V$ para toda $w\in V$.`, pasos: [
+      { m: R`r_w(v)=a(w,v)-\ell(v)=a(w,v)-a(u,v)`, p: R`La solución cumple $\ell(v)=a(u,v)$ para toda $v\in V$.` },
+      { m: R`r_w(v)=a(w-u,\,v)`, p: 'Linealidad en el primer argumento. El residuo es la imagen del error a través de $a$.' },
+      { m: R`|r_w(v)|\le M\,\|w-u\|_V\,\|v\|_V\ \Rightarrow\ \|r_w\|_{V'}\le M\,\|u-w\|_V`, p: R`Continuidad de $a$. Se divide por $\|v\|_V$ y se toma supremo.`, q: '¿Qué hipótesis entrega la cota superior del residuo?', o: ['La continuidad', 'La coercividad', 'La simetría'] },
+      { m: R`\alpha\,\|w-u\|_V^2\le a(w-u,\,w-u)=r_w(w-u)`, p: 'Coercividad, y la identidad anterior con una función test particular.', q: '¿Qué función test se elige?', o: ['$v=w-u$', '$v=u$', '$v=I_hu$'] },
+      { m: R`\alpha\,\|w-u\|_V^2\le\|r_w\|_{V'}\,\|w-u\|_V\ \Rightarrow\ \alpha\,\|u-w\|_V\le\|r_w\|_{V'}`, p: 'Definición de la norma dual y simplificación de un factor.' }
+    ], idea: 'No se supone que $w$ sea la solución discreta. La cota se aplica también al resultado de una iteración interrumpida, de una red entrenada o de un programa ajeno.' },
     { id: '5g', t: 'Constante de Céa en el caso simétrico', meta: R`Con $a$ simétrica, probar que $\|u-u_h\|_V\le\sqrt{M/\alpha}\,\|u-v_h\|_V$.`, pasos: [
       { m: R`\alpha\,\|u-u_h\|_V^2\le a(u-u_h,u-u_h)`, p: 'Coercividad.' },
       { m: R`a(u-u_h,u-u_h)\le a(u-v_h,u-v_h)`, p: 'Propiedad de mejor aproximación en la norma de energía, que requiere que $a$ sea un producto interno.', q: '¿Qué resultado previo se utiliza?', o: ['Que $u_h$ es la mejor aproximación en norma de energía', 'Que $u_h$ es exacta en los nodos', 'Que $K$ es tridiagonal'] },
@@ -761,7 +765,9 @@ uh = (1 - s) * U[e] + s * U[e + 1]` }
     ['5-6', '¿En qué consiste el método de las soluciones manufacturadas?', 'Se elige $u$, se calcula $f$ aplicando el operador, se resuelve con esos datos y se compara la tasa observada con la teórica.'],
     ['5-7', '¿Cuál es la idea del argumento de Aubin–Nitsche?', R`Se resuelve un problema dual cuyo dato es el error, se usa la ortogonalidad para restar $I_h\phi$ y la regularidad $H^2$ de $\phi$ aporta un factor $h$ adicional.`],
     ['5-8', 'Defina coercividad.', R`Existe $\alpha>0$ tal que $a(v,v)\ge\alpha\|v\|_V^2$ para toda $v\in V$.`],
-    ['5-9', 'Cota del error de interpolación lineal en norma uniforme en un elemento.', R`$\|u-I_hu\|_\infty\le\frac{h^2}8\|u''\|_\infty$ para $u\in C^2$.`]
+    ['5-9', 'Cota del error de interpolación lineal en norma uniforme en un elemento.', R`$\|u-I_hu\|_\infty\le\frac{h^2}8\|u''\|_\infty$ para $u\in C^2$.`],
+    ['5-10', '¿En qué norma el residuo es equivalente al error?', R`En la norma dual. Para toda $w\in V$ se cumple $\alpha\|u-w\|_V\le\|r_w\|_{V'}\le M\|u-w\|_V$.`],
+    ['5-11', 'Describa el argumento de homogeneidad.', 'Se traslada el elemento al de referencia, se prueba ahí una desigualdad en la que no aparece $h$ y se vuelve. Cada derivada aporta un factor $h$.']
   ],
   explica: [
     { id: 'e5', c: 'Justifique ante un revisor que su programa es correcto sin recurrir a gráficos de la solución.', r: ['Se elige una solución exacta y se calcula el dato correspondiente (soluciones manufacturadas)', 'Se mide el error en una sucesión de mallas y en una norma especificada', 'Se calcula el orden observado y se compara con el que demuestra la teoría para esa regularidad y ese grado', 'Un error pequeño en una malla no es evidencia suficiente, mientras que el orden correcto descarta la mayoría de los errores de programación'], m: R`Se elige una solución $u$ regular que no pertenezca a $V_h$, se calcula $f=-(k\,u')'$ y se resuelve en mallas de tamaño $h$, $h/2$ y $h/4$. Con el error en cada malla se calcula $p=\log_2(e(h)/e(h/2))$. La teoría garantiza orden $2$ en $L^2$ y $1$ en $H^1$ para $P_1$ con $u\in H^2$. Si los valores observados coinciden, la discretización es consistente con la teoría. Un error pequeño aislado no lo demuestra, porque un término mal programado puede producir una diferencia pequeña que no converge a cero.` }
@@ -859,7 +865,8 @@ Ke[i, j] = area * (grad[i][0] * grad[j][0] + grad[i][1] * grad[j][1])` }
     ['6-6', R`¿Qué papel cumplen $\det J$ y $J^{-T}$ en el cambio al elemento de referencia?`, R`$dx=|\det J|\,d\hat x$ y $\nabla u=J^{-T}\hat\nabla\hat u$.`],
     ['6-7', '¿Cuánto vale la suma de todas las entradas de la matriz de masa?', R`$|\Omega|$, puesto que $\mathbf 1^TM\mathbf 1=\int_\Omega1$.`],
     ['6-8', '¿Cómo escala la matriz de rigidez local con $h$ en dimensión $d$?', 'Como $h^{d-2}$.'],
-    ['6-9', 'Signo de $K_{12}^{(T)}$ si el ángulo en $P_3$ es obtuso y su consecuencia.', R`Positivo, porque $K_{12}=-\tfrac k2\cot\theta_3$. Puede perderse el principio del máximo discreto.`]
+    ['6-9', 'Signo de $K_{12}^{(T)}$ si el ángulo en $P_3$ es obtuso y su consecuencia.', R`Positivo, porque $K_{12}=-\tfrac k2\cot\theta_3$. Puede perderse el principio del máximo discreto.`],
+    ['6-10', R`¿Qué significa $v=0$ en el borde para $v\in H^1(\Omega)$?`, R`Que su traza es nula. La restricción al borde se extiende por densidad, desde las funciones suaves, a un operador continuo de $H^1(\Omega)$ en $L^2(\partial\Omega)$.`]
   ],
   explica: [
     { id: 'e6', c: 'Explique por qué la matriz de rigidez de un triángulo es invariante bajo homotecias pero depende de sus ángulos, y qué consecuencia tiene para la calidad de una malla.', r: ['El área se multiplica por el cuadrado de la razón de homotecia', 'Los gradientes de las coordenadas baricéntricas se dividen por esa razón, y la entrada contiene un producto de dos', 'La fórmula de la cotangente expresa las entradas sólo en función de los ángulos', 'Ángulos muy pequeños producen entradas muy grandes, y ángulos obtusos producen entradas positivas fuera de la diagonal'], m: R`La entrada es $k\,|T|\,\nabla\lambda_i\cdot\nabla\lambda_j$. Bajo una homotecia de razón $c$ el área se multiplica por $c^2$ y cada gradiente por $1/c$, de modo que el producto es invariante. La fórmula $K_{ij}=-\tfrac k2\cot\theta_m$ muestra que sólo importan los ángulos. Si un ángulo tiende a cero la cotangente diverge y empeora el condicionamiento, y si es obtuso cambia el signo de la entrada y puede perderse el principio del máximo discreto. De ahí la condición de regularidad de la familia de mallas.` }
@@ -869,7 +876,7 @@ Ke[i, j] = area * (grad[i][0] * grad[j][0] + grad[i][1] * grad[j][1])` }
   titulo: 'Implementación en el plano y regularidad elíptica',
   corto: 'Programa y regularidad en el plano',
   meta: 'Se describe la estructura de un programa bidimensional y se estudian los factores que limitan su precisión y su costo, que son la regularidad de la solución, el condicionamiento y la dimensión.',
-  esencial: [R`En un polígono convexo la solución de $-\Delta u=f$ con $f\in L^2$ pertenece a $H^2$. En una esquina entrante de ángulo $\omega>\pi$ contiene en general un término proporcional a $r^{\pi/\omega}\operatorname{sen}(\pi\theta/\omega)$, que no pertenece a $H^2$.`, R`Con $\omega=\tfrac{3\pi}2$ y mallas cuasiuniformes las tasas de $P_1$ bajan de $(1,2)$ a $\big(\tfrac23,\tfrac43\big)$ en $H^1$ y $L^2$.`, R`$\kappa(K)=O(h^{-2})$, y el gradiente conjugado requiere un número de iteraciones de orden $h^{-1}$.`, 'Un estimador residual a posteriori permite refinar de forma adaptativa y recuperar la tasa óptima respecto del número de incógnitas.'],
+  esencial: [R`En un polígono convexo la solución de $-\Delta u=f$ con $f\in L^2$ pertenece a $H^2$. En una esquina entrante de ángulo $\omega>\pi$ contiene en general un término proporcional a $r^{\pi/\omega}\operatorname{sen}(\pi\theta/\omega)$, que no pertenece a $H^2$. Si la condición cambia de Dirichlet a Neumann, el exponente es $\pi/(2\omega)$.`, R`Con $\omega=\tfrac{3\pi}2$ y mallas cuasiuniformes las tasas de $P_1$ bajan de $(1,2)$ a $\big(\tfrac23,\tfrac43\big)$ en $H^1$ y $L^2$.`, R`$\kappa(K)=O(h^{-2})$, y el gradiente conjugado requiere un número de iteraciones de orden $h^{-1}$.`, 'Un estimador residual a posteriori permite refinar de forma adaptativa y recuperar la tasa óptima respecto del número de incógnitas.'],
   deriv: [
     { id: '7a', t: 'Equivalencia con la fórmula de cinco puntos', meta: 'En la malla regular del cuadrado, mostrar que cada fila interior de $K$ es $4,-1,-1,-1,-1$.', pasos: [
       { m: R`K^{(T)}=\frac12\begin{pmatrix}2&-1&-1\\-1&1&0\\-1&0&1\end{pmatrix}`, p: 'Todos los triángulos son rectángulos isósceles y tienen la misma matriz local, con el ángulo recto en el primer vértice. El tamaño no interviene.' },
@@ -984,7 +991,8 @@ revisar(abs(m - 0.0737) < 0.002, "Con 8 divisiones el máximo es %.4f y el exact
     ['7-6', R`Orden de $\kappa(K)$ respecto de $h$ y consecuencia para el gradiente conjugado.`, R`$O(h^{-2})$. El número de iteraciones es de orden $\sqrt\kappa=O(h^{-1})$.`],
     ['7-7', R`Fila interior de $K$ en la malla uniforme de triángulos rectángulos para $-\Delta$.`, '$4$ en la diagonal, $-1$ en los cuatro vecinos cardinales y $0$ en los diagonales.'],
     ['7-8', 'Describa el ciclo adaptativo.', 'Resolver, estimar el error con un indicador por elemento, marcar los elementos de mayor indicador y refinar.'],
-    ['7-9', '¿En qué consiste la maldición de la dimensión para elementos finitos?', 'El error en $H^1$ es de orden $N^{-1/d}$ con $P_1$, de modo que el número de incógnitas para una tolerancia dada crece exponencialmente con $d$.']
+    ['7-9', '¿En qué consiste la maldición de la dimensión para elementos finitos?', 'El error en $H^1$ es de orden $N^{-1/d}$ con $P_1$, de modo que el número de incógnitas para una tolerancia dada crece exponencialmente con $d$.'],
+    ['7-10', '¿Qué singularidad aparece en un borde recto donde la condición cambia de Dirichlet a Neumann?', R`$r^{1/2}$. Proviene del exponente $\pi/(2\omega)$ con $\omega=\pi$.`]
   ],
   explica: [
     { id: 'e7', c: 'Un programa converge con orden $0.66$ en una placa en forma de L y con orden $1$ en un cuadrado. Argumente que el programa es correcto.', r: [R`La estimación de orden $1$ en $H^1$ supone $u\in H^2$`, R`En la esquina entrante de $\tfrac{3\pi}2$ la solución contiene un término $r^{2/3}\operatorname{sen}(\tfrac23\theta)$ cuyo gradiente no está acotado`, R`La teoría predice orden $\tfrac23$ en mallas cuasiuniformes, que coincide con el observado`, 'El orden obtenido en el cuadrado muestra que el programa alcanza la tasa óptima cuando se cumplen las hipótesis'], m: R`La estimación $\|\nabla(u-u_h)\|\le Ch\,|u|_{H^2}$ requiere regularidad $H^2$, que se cumple en el cuadrado por ser convexo. Ahí se observa orden $1$, lo que valida el programa. La placa en L tiene una esquina entrante de ángulo $\tfrac{3\pi}2$ y la solución contiene el término $r^{2/3}\operatorname{sen}(\tfrac23\theta)$, que no pertenece a $H^2$. En mallas cuasiuniformes la tasa esperada es $\tfrac23$, igual a la observada. El orden óptimo se recupera con refinamiento graduado o adaptativo.` }
@@ -1187,7 +1195,8 @@ return eps * Pe / np.tanh(Pe)` }
     ['9-6', "Jacobiana de la discretización de $-u''+u^3=f$.", R`$J_{ij}=\int\varphi_j'\varphi_i'+\int3u_h^2\,\varphi_j\varphi_i$.`],
     ['9-7', R`Espesor de la capa límite de $-\varepsilon u''+b\,u'=0$.`, R`Del orden de $\varepsilon/b$, ubicada en el borde de salida.`],
     ['9-8', '¿Por qué el término advectivo no aporta coercividad con $b$ constante?', R`$\int b\,v'v=\tfrac b2[v^2]_0^1=0$ para $v\in H^1_0$.`],
-    ['9-9', 'Razón de la recurrencia discreta del método de Galerkin.', R`$r=\dfrac{1+\mathrm{Pe}}{1-\mathrm{Pe}}$.`]
+    ['9-9', 'Razón de la recurrencia discreta del método de Galerkin.', R`$r=\dfrac{1+\mathrm{Pe}}{1-\mathrm{Pe}}$.`],
+    ['9-10', '¿Qué hipótesis falla en la ecuación de Helmholtz y qué consecuencia tiene?', 'La coercividad. El método es cuasi óptimo sólo si $h$ es suficientemente pequeño respecto de la frecuencia.']
   ],
   explica: [
     { id: 'e9', c: 'Un programa de advección–difusión entrega concentraciones negativas. Describa cómo determinar si la causa es el método o la implementación, y qué remedio corresponde en cada caso.', r: [R`Se calcula el número de Péclet de la malla $\mathrm{Pe}=bh/(2\varepsilon)$`, 'Si es mayor que $1$, el método de Galerkin oscila aunque la implementación sea correcta, porque la razón de la recurrencia es negativa', R`Se refina hasta que $\mathrm{Pe}<1$ y se comprueba si las oscilaciones desaparecen`, 'Los remedios del método son refinar en la capa límite o usar una estabilización consistente como SUPG'], m: R`Se evalúa primero $\mathrm{Pe}=bh/(2\varepsilon)$. Si es mayor que $1$, la solución discreta contiene potencias de $r=\frac{1+\mathrm{Pe}}{1-\mathrm{Pe}}<0$ y oscila aunque el programa sea correcto. Para discriminar se refina hasta que $\mathrm{Pe}<1$. Si los valores negativos desaparecen, provienen del método, y se corrigen refinando la capa límite o con SUPG, que agrega un término proporcional al residuo y conserva la consistencia. Si persisten, hay un error de implementación, que se busca con una solución manufacturada.` }
@@ -1197,7 +1206,7 @@ return eps * Pe / np.tanh(Pe)` }
   titulo: 'Redes neuronales como método de discretización',
   corto: 'Redes neuronales y proyecto',
   meta: 'Se interpretan Deep Ritz y las PINN dentro del marco variacional del curso, se descompone su error y se establecen criterios para verificar código generado por modelos de lenguaje.',
-  esencial: ['En una dimensión el espacio $P_1$ coincide con una red ReLU de una capa oculta con quiebres fijos. Al entrenar los quiebres la aproximación deja de ser lineal y el problema deja de ser convexo.', 'Deep Ritz minimiza la energía $E$, y su exceso de energía controla el error en norma de energía. Una PINN minimiza el residuo fuerte en $L^2$.', 'El error se descompone en aproximación, cuadratura y optimización. El primero se reduce al agrandar la red, y en la práctica suelen dominar los otros dos.', 'La cuadratura de Monte Carlo tiene error $O(N^{-1/2})$ en cualquier dimensión, lo que explica el interés de estos métodos para $d$ grande.', 'Un programa que no se escribió se acepta sólo después de comprobar invariantes algebraicos, soluciones manufacturadas y leyes de conservación.'],
+  esencial: ['En una dimensión el espacio $P_1$ coincide con una red ReLU de una capa oculta con quiebres fijos. Al entrenar los quiebres la aproximación deja de ser lineal y el problema deja de ser convexo. Con quiebres elegidos según la función se alcanza un orden que ninguna malla fija garantiza.', 'Deep Ritz minimiza la energía $E$, y su exceso de energía controla el error en norma de energía. Una PINN minimiza el residuo fuerte en $L^2$.', 'El error se descompone en aproximación, cuadratura y optimización. El primero se reduce al agrandar la red, y en la práctica suelen dominar los otros dos.', 'La cuadratura de Monte Carlo tiene error $O(N^{-1/2})$ en cualquier dimensión, lo que explica el interés de estos métodos para $d$ grande.', 'Un programa que no se escribió se acepta sólo después de comprobar invariantes algebraicos, soluciones manufacturadas y leyes de conservación.'],
   deriv: [
     { id: '10a', t: 'Representación de una función sombrero con ReLU', meta: R`Verificar $\varphi_i=\frac1h\big(\sigma(x-x_{i-1})-2\sigma(x-x_i)+\sigma(x-x_{i+1})\big)$ con $\sigma(z)=\max(z,0)$.`, pasos: [
       { m: R`x<x_{i-1}:\quad0`, p: 'Las tres activaciones son nulas en este intervalo.' },
@@ -1206,6 +1215,12 @@ return eps * Pe / np.tanh(Pe)` }
       { m: R`x>x_{i+1}:\quad\frac{(x-x_{i-1})-2(x-x_i)+(x-x_{i+1})}h=0`, p: 'Se activa la tercera, la pendiente total es cero y el valor también.' },
       { m: R`u_h=\sum_iU_i\varphi_i\ \text{es una red ReLU de una capa}`, p: 'Por linealidad la representación se extiende a todo $V_h$. En una red los quiebres son parámetros, mientras que aquí son los nodos de la malla.', q: '¿Qué parámetro es libre en una red y está fijo en elementos finitos?', o: ['La posición de los quiebres', 'Los valores nodales', 'Las condiciones de borde'] }
     ], idea: 'Elementos finitos $P_1$ en una dimensión equivale a una red ReLU de una capa con quiebres fijos. Al liberar los quiebres el problema deja de ser lineal.' },
+    { id: '10g', t: 'Malla elegida según la función', meta: R`Demostrar que para toda $u\in H^1(0,1)$ existe una malla de $n$ tramos en la que $u$ se aproxima por constantes con error a lo más $\frac1n\int_0^1|u'|\,dx$.`, pasos: [
+      { m: R`\Phi(x)=\int_0^x|u'(s)|\,ds,\qquad A=\Phi(1)`, p: R`$\Phi$ mide la variación acumulada. Es continua, no decreciente y va de $0$ a $A$.` },
+      { m: R`\Phi(x_i)=\frac in\,A,\qquad i=0,\dots,n`, p: 'Los puntos existen por el teorema del valor intermedio, y dependen de $u$.', q: '¿Qué cantidad se reparte por igual entre los tramos?', o: ['La variación de $u$', 'El largo de los tramos', 'El valor medio de $u$'] },
+      { m: R`\int_{x_{i-1}}^{x_i}|u'(s)|\,ds=\Phi(x_i)-\Phi(x_{i-1})=\frac An`, p: 'La variación en cada tramo es la misma por construcción.' },
+      { m: R`|u(x)-u(x_{i-1})|=\Big|\int_{x_{i-1}}^xu'(s)\,ds\Big|\le\frac An`, p: 'En el tramo $i$ se aproxima por la constante $u(x_{i-1})$, y la diferencia se escribe con el teorema fundamental del cálculo.' }
+    ], idea: R`Si la malla se fija antes que $u$, basta una función que varíe por completo dentro del primer tramo para que el error sea al menos $\tfrac A2$. La diferencia está en el orden de los cuantificadores.` },
     { id: '10b', t: 'Descenso de gradiente y número de condición', meta: R`Estudiar la convergencia del descenso de gradiente aplicado a $E(U)=\tfrac12U^TKU-F^TU$.`, pasos: [
       { m: R`U^{m+1}=U^m-\eta\,\nabla E=U^m-\eta\,(KU^m-F)`, p: R`Iteración de descenso de gradiente con paso $\eta$, llamado tasa de aprendizaje en redes neuronales.` },
       { m: R`e^m=U^m-U^*\ \Rightarrow\ e^{m+1}=(I-\eta K)\,e^m`, p: 'Se resta el punto fijo $U^*$, que satisface $KU^*=F$.' },
@@ -1292,7 +1307,9 @@ if abs(carga - 1.0) > 1e-9:
     ['10-6', 'Error de la cuadratura de Monte Carlo con $N$ puntos.', R`$\sigma/\sqrt N$ en media cuadrática, independiente de la dimensión.`],
     ['10-7', '¿En qué problemas se justifica considerar redes neuronales frente a elementos finitos?', 'En dimensión alta, en problemas inversos con datos y en familias parametrizadas de EDP que deben resolverse muchas veces.'],
     ['10-8', '¿Por qué ReLU no es admisible en una PINN para un operador de segundo orden?', 'La segunda derivada de la red es nula en casi todo punto, y el residuo no depende de los parámetros a través de ella.'],
-    ['10-9', 'Aporte de un lado de borde de largo $L$ con condición de Robin.', R`$\beta\frac L6\begin{pmatrix}2&1\\1&2\end{pmatrix}$ a $K$ y $\beta\,u_e\frac L2(1,1)^T$ a $F$.`]
+    ['10-9', 'Aporte de un lado de borde de largo $L$ con condición de Robin.', R`$\beta\frac L6\begin{pmatrix}2&1\\1&2\end{pmatrix}$ a $K$ y $\beta\,u_e\frac L2(1,1)^T$ a $F$.`],
+    ['10-10', '¿Qué garantiza una malla fija y qué garantiza una malla elegida según $u$?', 'Para toda malla fija hay funciones cuyo error no se reduce al aumentar $n$. Para toda $u$ hay una malla de $n$ tramos con error $O(1/n)$.'],
+    ['10-11', '¿Una pérdida PINN grande implica un error grande?', 'No. La pérdida acota el error por arriba, pero un residuo muy oscilatorio puede ser grande en $L^2$ y corresponder a un error pequeño.']
   ],
   explica: [
     { id: 'e10', c: 'Compare elementos finitos, Deep Ritz y PINN en cuanto a formulación, espacio de aproximación, tratamiento de las condiciones de borde y problema algebraico resultante.', r: ['Deep Ritz comparte con elementos finitos el funcional de energía, y una PINN minimiza el residuo de la formulación fuerte', 'El espacio de elementos finitos es lineal, mientras que el conjunto de redes no es un espacio vectorial', 'Las condiciones naturales están incluidas en la energía, y las esenciales se imponen en la función de prueba o mediante penalización', 'Elementos finitos conduce a un sistema lineal definido positivo, y las redes a un problema de optimización no convexo sin garantía de alcanzar el mínimo'], m: R`Deep Ritz minimiza la misma energía $E$ que elementos finitos, y su exceso de energía controla el error en norma de energía. Una PINN minimiza $\|{-(k\,u')'}-f\|^2$, que requiere derivadas de segundo orden y activaciones regulares. En ambos casos el conjunto de redes no es un subespacio y la minimización no es convexa, por lo que aparece un error de optimización ausente en elementos finitos, donde basta resolver un sistema definido positivo. Las condiciones naturales están contenidas en la energía, pero en una PINN todas deben imponerse. Las esenciales se incorporan con un factor que se anula en el borde o con penalización.` },
@@ -1429,7 +1446,7 @@ Si $u\in C^4([0,1])$, entonces $\displaystyle\max_i|u(x_i)-U_i|\le\frac{h^2}{96}
 :::dem
 Sea $e_i=u(x_i)-U_i$. Al restar se obtiene $A_he=\tau$, y por lo tanto $\|e\|_\infty\le\|A_h^{-1}\|_\infty\|\tau\|_\infty\le\tfrac18\cdot\tfrac{h^2}{12}\|u^{(4)}\|_\infty$.
 :::
-El esquema *consistencia más estabilidad implica convergencia* es general. En elementos finitos la estabilidad provendrá de la coercividad y la consistencia será exacta, lo que se conoce como ortogonalidad de Galerkin. Obsérvese también lo que aquí se paga, pues la demostración exige cuatro derivadas continuas y una grilla uniforme, hipótesis que la barra compuesta y cualquier geometría realista incumplen.
+El esquema *consistencia más estabilidad implica convergencia* es general. La implicancia no es una equivalencia, y en el capítulo 3 aparece un esquema con error de truncamiento $O(h)$ que converge con orden $2$. En elementos finitos la estabilidad provendrá de la coercividad y la consistencia será exacta, lo que se conoce como ortogonalidad de Galerkin. Obsérvese también lo que aquí se paga, pues la demostración exige cuatro derivadas continuas y una grilla uniforme, hipótesis que la barra compuesta y cualquier geometría realista incumplen.
 
 :::chk
 En el @fdconv, ¿dónde se usa que la cota de $\|A_h^{-1}\|_\infty$ no dependa de $h$?
@@ -1445,12 +1462,16 @@ Demuestre que si $f\le0$ y $u\in C^2([0,1])$ cumple $-u''=f$, entonces $u$ alcan
 :::sol
 Se tiene $u''=-f\ge0$, luego $u$ es convexa. Para $x\in(0,1)$ la convexidad entrega $u(x)\le(1-x)\,u(0)+x\,u(1)\le\max\{u(0),u(1)\}$. Es el *principio del máximo débil*. Físicamente, si sólo se extrae calor del interior, ningún punto interior puede estar más caliente que ambos extremos.
 :::
+
+Lectura complementaria en Brenner y Scott, *The Mathematical Theory of Finite Element Methods*, secciones 0.1 y 0.5.
 `);
 </script><script>FEM.teoria(2,R`
 # El espacio $L^2$ y la derivada débil
 Denotamos por $L^2(\Omega)$ el espacio de funciones medibles con $\int_\Omega v^2\,dx<\infty$, donde se identifican las que coinciden salvo en un conjunto de medida nula. Con el producto interno $(u,v)=\int_\Omega u\,v\,dx$ y la norma $\|v\|=(v,v)^{1/2}$ es un espacio de Hilbert, es decir, es completo. La completitud es el teorema de Riesz–Fischer y es la razón para usar la integral de Lebesgue, puesto que con la de Riemann el espacio no es completo. Usaremos constantemente la desigualdad de Cauchy–Schwarz, $|(u,v)|\le\|u\|\,\|v\|$.
 
 Sea $C_c^\infty(\Omega)$ el conjunto de las funciones infinitamente diferenciables con soporte compacto en $\Omega$. Son densas en $L^2(\Omega)$ y reciben el nombre de *funciones test*. Si $u\in C^1(\overline\Omega)$ y $\varphi\in C_c^\infty(\Omega)$, la integración por partes no deja términos de borde y resulta $\int u\,\varphi'\,dx=-\int u'\,\varphi\,dx$. Esta identidad se adopta como definición cuando $u$ no es derivable.
+
+Usar en su lugar la derivada clásica en los puntos donde exista no es una alternativa. La *función de Cantor* es continua, crece de $0$ a $1$ y tiene derivada nula en casi todo punto. Con esa noción de derivada cumpliría $u'=0$ y $u(0)=0$ sin ser nula, y se perdería la unicidad. La derivada clásica es una operación local y no registra dónde se produjo el crecimiento. La definición siguiente es global, porque compara a $u$ con todas las funciones test a la vez.
 
 :::def[ddebil] Derivada débil
 Sea $u\in L^2(\Omega)$. Una función $g\in L^2(\Omega)$ es la *derivada débil* de $u$ si
@@ -1527,6 +1548,14 @@ $$ a(u,v)=\int_0^1k\,u'v'\,dx+\beta\,u(1)v(1),\qquad\ell(v)=\int_0^1f\,v\,dx+\be
 Con Dirichlet no homogéneo $u(0)=g$ el conjunto de funciones admisibles es un espacio afín. Se elige un *levantamiento* $G\in H^1$ con $G(0)=g$, se escribe $u=G+w$ con $w\in V$ y se resuelve $a(w,v)=\ell(v)-a(G,v)$. Es exactamente lo que hará el programa del capítulo 4 al trasladar las columnas de los nodos fijos al lado derecho.
 :::
 
+:::obs[dual] Cargas puntuales y espacio dual
+La formulación @eq:debil tiene sentido para toda forma lineal continua, es decir, tal que $|\ell(v)|\le C\,\|v\|_1$ en $V$. El conjunto de estas formas es el *espacio dual* $V'$, con la norma $\|\ell\|_{V'}=\sup_{v\ne0}|\ell(v)|/\|v\|_V$. No todas provienen de una función de $L^2$. Una carga concentrada en $x_0$ corresponde a $\ell(v)=v(x_0)$, que es continua por @eq:holder, y con $k=1$ y Dirichlet homogéneo su solución es la función de Green $G(\cdot,x_0)$ de @eq:greenf.
+:::
+
+:::obs[neup] Neumann en ambos extremos
+Sin condiciones esenciales se trabaja en $V=\{v\in H^1(0,1):\int_0^1v\,dx=0\}$. Una función continua de promedio nulo se anula en algún punto, y el argumento del @poinc se aplica desde ahí. En este espacio hay solución única para *cualquier* dato, incluso si @eq:compat no se cumple. La razón es que las funciones test tienen promedio nulo y no distinguen $f$ de $f-c$, de modo que se resuelve el problema con la fuente corregida en una constante. Un programa que fije el promedio entrega entonces un resultado de apariencia razonable y no avisa que el dato era incompatible.
+:::
+
 :::lab[detector] El residuo como funcional
 A cada candidata $w$ se le asocia el *residuo* $r_w(v)=a(w,v)-\ell(v)$, que es una forma lineal en $v$. La función $w$ es solución débil si y sólo si $r_w$ es el funcional nulo. Si $w$ es suave, $r_w(v)=\int(-w''-f)\,v\,dx$, y una función test concentrada en torno a $x_0$ mide aproximadamente el residuo fuerte en ese punto. El experimento evalúa $r_w$ sobre sombreros de centro y ancho variables, con $k=f=1$ y tres candidatas, $A=\tfrac12x(1-x)$, $B=\tfrac18\operatorname{sen}\pi x$ y $C=\tfrac14\min\{x,1-x\}$.
 1. Recorra la barra con la candidata $B$ y compare la curva obtenida con $-w''-1=\tfrac{\pi^2}8\operatorname{sen}\pi x-1$. Ubique los dos puntos en que una sola prueba no la distingue de la solución.
@@ -1563,6 +1592,8 @@ Determine el espacio $V$, la forma bilineal y la forma lineal de $-u''+c\,u=f$ e
 :::sol
 Ninguna condición es esencial, de modo que $V=H^1(0,1)$, $a(u,v)=\int(u'v'+c\,uv)\,dx$ y $\ell(v)=\int f\,v\,dx$. Como $a(v,v)\ge\min\{1,c\}\,\|v\|_1^2$, las constantes ya no tienen energía nula, la solución es única y no hay condición de compatibilidad. Al probar con $v\equiv1$ se obtiene $c\int u\,dx=\int f\,dx$, que fija el promedio de $u$.
 :::
+
+Lectura complementaria en Brenner y Scott, secciones 1.1 a 1.5 y 1.7.
 `);
 </script><script>FEM.teoria(3,R`
 # El problema discreto
@@ -1617,7 +1648,11 @@ $$ K=\frac1h\begin{pmatrix}2&-1&&\\-1&2&-1&\\&\ddots&\ddots&\ddots\\&&-1&2\end{p
 La *dispersión* de $K$ es consecuencia de haber elegido una base de soporte local, y es la diferencia práctica con los métodos espectrales, cuyas matrices son llenas. En una dimensión el sistema se resuelve en $O(N)$ operaciones con el algoritmo de Thomas.
 
 :::obs[fdfem] Relación con diferencias finitas
-Si $f\in C^2$, el desarrollo de Taylor en torno a $x_i$ y las integrales $\int\varphi_i=h$, $\int(x-x_i)\varphi_i=0$ y $\int(x-x_i)^2\varphi_i=\frac{h^3}6$ entregan $F_i=h\,f(x_i)+\frac{h^3}{12}f''(x_i)+o(h^3)$. Dividido por $h$, el sistema @eq:trid es el de diferencias finitas con el dato $f(x_i)$ reemplazado por un promedio ponderado de $f$. Los dos métodos coinciden en este caso particular, pero el de Galerkin está definido para $f\in L^2$, para mallas arbitrarias y para $k$ discontinua.
+Si $f\in C^2$, el desarrollo de Taylor en torno a $x_i$ y las integrales $\int\varphi_i=h$, $\int(x-x_i)\varphi_i=0$ y $\int(x-x_i)^2\varphi_i=\frac{h^3}6$ entregan $F_i=h\,f(x_i)+\frac{h^3}{12}f''(x_i)+o(h^3)$. Dividido por $h$, el sistema @eq:trid es el de diferencias finitas con el dato $f(x_i)$ reemplazado por un promedio ponderado de $f$.
+
+En una malla no uniforme la comparación es más instructiva. Con $F_i\approx\tfrac12(h_i+h_{i+1})f(x_i)$ la fila $i$ es
+$$ -\frac2{h_i+h_{i+1}}\Big(\frac{U_{i+1}-U_i}{h_{i+1}}-\frac{U_i-U_{i-1}}{h_i}\Big)=f(x_i), $$ {nounif}
+y por Taylor su error de truncamiento es $-\tfrac13(h_{i+1}-h_i)\,u'''(x_i)+O(h^2)$, sólo de orden $1$ si los largos se alternan. El análisis del capítulo 1 garantiza orden $1$, y sin embargo el error es $O(h^2)$. La formulación variacional lo explica, porque mide la consistencia contra funciones test y no punto a punto, y así los truncamientos de signo alternado se cancelan.
 :::
 
 # Ortogonalidad y mejor aproximación
@@ -1636,6 +1671,14 @@ $$ \|u-u_h\|_a=\min_{v_h\in V_h}\|u-v_h\|_a. $$ {mejor}
 :::dem
 Para $v_h\in V_h$ se escribe $u-v_h=(u-u_h)+(u_h-v_h)$. El segundo sumando está en $V_h$ y es $a$-ortogonal al primero, de modo que se cumple el teorema de Pitágoras $\|u-v_h\|_a^2=\|u-u_h\|_a^2+\|u_h-v_h\|_a^2\ge\|u-u_h\|_a^2$, con igualdad sólo si $v_h=u_h$.
 :::
+:::cor[carga] Error en el trabajo de la carga
+Si $a$ es simétrica y definida positiva, $\ell(u)-\ell(u_h)=\|u-u_h\|_a^2$.
+:::
+:::dem
+Al probar cada problema con su propia solución, $\ell(u)=\|u\|_a^2$ y $\ell(u_h)=\|u_h\|_a^2$. La identidad de Pitágoras anterior con $v_h=0$ entrega $\|u\|_a^2=\|u-u_h\|_a^2+\|u_h\|_a^2$.
+:::
+La cantidad $\ell(u)$ se conoce como *compliance*. Se aproxima siempre por defecto y con el doble del orden de la norma de energía. Es el primer ejemplo de una *cantidad de interés* que converge más rápido que la solución, y explica el comportamiento del flujo en el proyecto final.
+
 Conviene precisar qué optimiza el método. Con $a(u,v)=\int k\,u'v'$, la función $u_h$ es la que mejor aproxima la *derivada* de $u$ en $L^2$ con peso $k$, no la que mejor aproxima los valores. La norma de energía está determinada por la ecuación y no se elige.
 
 Una consecuencia inmediata es la monotonía. Si $V_h\subset V_{h'}$, por ejemplo cuando la malla fina se obtiene al subdividir la gruesa, el error de energía no puede aumentar.
@@ -1677,6 +1720,8 @@ Sea $V_h$ generado por la única función $\varphi(x)=x(1-x)$. Calcule la aproxi
 :::sol
 Se tiene $a(\varphi,\varphi)=\int_0^1(1-2x)^2dx=\tfrac13$ y $\ell(\varphi)=\pi^2\int_0^1x(1-x)\operatorname{sen}\pi x\,dx=\pi^2\cdot\tfrac4{\pi^3}=\tfrac4\pi$. Luego $U=\tfrac{12}\pi\approx3.8197$ y $u_h(\tfrac12)\approx0.9549$. La energía es $-\tfrac12\ell(\varphi)U=-\tfrac{24}{\pi^2}\approx-2.4317$, muy próxima al valor exacto con una sola incógnita. El ejemplo ilustra por qué los espacios polinomiales son eficientes cuando la solución es suave.
 :::
+
+Lectura complementaria en Brenner y Scott, secciones 0.2 a 0.5 y 0.7.
 `);
 </script><script>FEM.teoria(4,R`
 # Elemento finito y elemento de referencia
@@ -1685,6 +1730,14 @@ La definición de Ciarlet separa los tres ingredientes que intervienen en la con
 :::def[ciarlet] Elemento finito
 Es una terna $(T,P,\Sigma)$ donde $T\subset\mathbb R^d$ es un dominio cerrado con interior no vacío (el *elemento*), $P$ es un espacio de funciones de dimensión finita $m$ sobre $T$ (las *funciones de forma*) y $\Sigma=\{\sigma_1,\dots,\sigma_m\}$ es un conjunto de formas lineales sobre $P$ (los *grados de libertad*) que determina de manera única a cada elemento de $P$. Esta última propiedad se llama *unisolvencia*.
 :::
+:::lema[unisol] Criterio de unisolvencia
+Sea $\dim P=m$. La terna es unisolvente si y sólo si el único $p\in P$ con $\sigma_1(p)=\dots=\sigma_m(p)=0$ es $p=0$.
+:::
+:::dem
+La aplicación $p\mapsto(\sigma_1(p),\dots,\sigma_m(p))$ es lineal entre espacios de dimensión $m$, y por lo tanto es biyectiva si y sólo si es inyectiva.
+:::
+El criterio reduce la verificación a contar grados de libertad y estudiar ceros. Para polinomios de grado $p$ evaluados en $p+1$ puntos distintos de un intervalo es inmediato, porque un polinomio no nulo de grado $p$ tiene a lo más $p$ raíces.
+
 La base $\{N_1,\dots,N_m\}$ de $P$ dual a $\Sigma$, es decir, $\sigma_i(N_j)=\delta_{ij}$, es la *base local*. En el *elemento de Lagrange* los grados de libertad son evaluaciones en puntos, $\sigma_i(p)=p(\hat x_i)$, y compartir esos puntos entre elementos vecinos es lo que asegura la continuidad global.
 
 Todos los cálculos se realizan en el *elemento de referencia* $\hat T=[0,1]$ y se trasladan mediante la transformación afín
@@ -1713,7 +1766,7 @@ Sea $p$ de grado a lo más $2m-1$. La división por $L_m$ entrega $p=L_m\,c+r$ c
 :::
 Para $m=2$ se tiene $L_2(t)=\tfrac12(3t^2-1)$, con raíces $\pm1/\sqrt3$ y pesos $1$. En $[0,1]$ los puntos son $\tfrac12\pm\tfrac1{2\sqrt3}$ y los pesos $\tfrac12$.
 
-La cuadratura introduce un error adicional, dado que el método resuelve $a_h(u_h,v_h)=\ell_h(v_h)$ con formas aproximadas y se pierde la ortogonalidad exacta. El *primer lema de Strang* acota esta contribución, y de él se deduce que para elementos de grado $p$ basta una fórmula exacta en grado $2p-2$ para conservar el orden de convergencia en $H^1$. Con $P_1$ es suficiente el punto medio.
+La cuadratura introduce un error adicional, dado que el método resuelve $a_h(u_h,v_h)=\ell_h(v_h)$ con formas aproximadas y se pierde la ortogonalidad exacta. El @strang del capítulo 5 acota esta contribución, y de él se deduce que para elementos de grado $p$ basta una fórmula exacta en grado $2p-2$ para conservar el orden de convergencia en $H^1$. Con $P_1$ es suficiente el punto medio.
 
 # Ensamblaje
 Sea $c(e,a)$ el índice global del nodo local $a$ del elemento $e$, información que se guarda en la *tabla de conectividad*. La aditividad de la integral implica
@@ -1772,6 +1825,8 @@ Calcule con cuadratura de Gauss de dos puntos la matriz $K^{(e)}$ para $k(x)=1+x
 :::sol
 Las derivadas de las funciones de forma son constantes, por lo que $K^{(e)}=\frac{\bar k}h\begin{pmatrix}1&-1\\-1&1\end{pmatrix}$ con $\bar k=\frac1h\int_0^h(1+x)\,dx=1+\frac h2$. El integrando es de grado $1$ y la fórmula de dos puntos, exacta hasta grado $3$, entrega el mismo valor. También lo entrega la regla del punto medio, exacta hasta grado $1$.
 :::
+
+Lectura complementaria en Brenner y Scott, secciones 0.6 y 3.1 a 3.3.
 `);
 </script><script>FEM.teoria(5,R`
 # Marco abstracto y teorema de Lax–Milgram
@@ -1780,9 +1835,21 @@ Sea $V$ un espacio de Hilbert con norma $\|\cdot\|_V$, $a:V\times V\to\mathbb R$
 :::def[coer] Continuidad y coercividad
 La forma $a$ es *continua* si existe $M$ tal que $|a(w,v)|\le M\,\|w\|_V\|v\|_V$, y es *coerciva* (o $V$‑*elíptica*) si existe $\alpha>0$ tal que
 $$ a(v,v)\ge\alpha\,\|v\|_V^2\qquad\forall v\in V. $$ {coerc}
-La forma $\ell$ es continua si $\|\ell\|_{V'}=\sup_{v\ne0}\frac{|\ell(v)|}{\|v\|_V}<\infty$.
+La forma $\ell$ es continua si pertenece al dual $V'$, es decir, si $\|\ell\|_{V'}=\sup_{v\ne0}\frac{|\ell(v)|}{\|v\|_V}<\infty$.
 :::
-La coercividad es una versión uniforme de la definición positiva. En dimensión finita $a(v,v)>0$ para $v\ne0$ basta para obtener @eq:coerc, por compacidad de la esfera unitaria. En dimensión infinita la esfera no es compacta y la constante $\alpha$ debe exigirse.
+La coercividad es una versión uniforme de la positividad. En dimensión finita $a(v,v)>0$ para $v\ne0$ basta para obtener @eq:coerc, por compacidad de la esfera unitaria. En dimensión infinita no basta.
+
+:::ej[nocoer] Positiva y no coerciva
+Sea $a(u,v)=\int_0^1u\,v\,dx$ en $V=H^1_0(0,1)$ con la norma $|\cdot|_1$. Se tiene $a(v,v)>0$ si $v\ne0$, pero con $v_n=\tfrac1n\operatorname{sen}n\pi x$ resulta $|v_n|_1=\tfrac\pi{\sqrt2}$ y $a(v_n,v_n)=\tfrac1{2n^2}\to0$, de modo que no existe $\alpha$. La consecuencia es concreta. La forma $\ell(v)=v(\tfrac12)$ pertenece a $V'$, y por el argumento del @somb ninguna $u\in V$ cumple $\int u\,v\,dx=v(\tfrac12)$ para toda $v$. El problema continuo no tiene solución, aunque para cada $h$ su discretización es un sistema con matriz definida positiva que se resuelve sin inconvenientes.
+:::
+
+:::teo[riesz] Caso simétrico
+Si $a$ es simétrica, continua y coerciva y $\ell\in V'$, existe una única $u\in V$ tal que $a(u,v)=\ell(v)$ para toda $v\in V$.
+:::
+:::dem
+La forma $a$ es un producto interno y $\sqrt\alpha\,\|v\|_V\le\|v\|_a\le\sqrt M\,\|v\|_V$. Las dos normas tienen las mismas sucesiones de Cauchy y los mismos límites, por lo que $V$ es completo con $\|\cdot\|_a$ y $\ell$ es continua en esa norma. El teorema de representación de Riesz en el producto interno $a$ entrega la única $u$ que representa a $\ell$.
+:::
+En el caso simétrico, entonces, la solución débil es el representante de la carga en el producto interno que define la ecuación, y el método de Galerkin es su proyección ortogonal. Sin simetría $a$ deja de ser un producto interno y se requiere otro argumento.
 
 :::teo[lm] Lax–Milgram
 Si $a$ es continua y coerciva y $\ell$ es continua, existe una única $u\in V$ tal que $a(u,v)=\ell(v)$ para toda $v\in V$. Además
@@ -1795,11 +1862,20 @@ Sean $w_1,w_2\in V$ y $d=w_1-w_2$. Entonces
 $$ \|T(w_1)-T(w_2)\|_V^2=\|d\|_V^2-2\rho\,a(d,d)+\rho^2\|Ad\|_V^2\le\big(1-2\rho\alpha+\rho^2M^2\big)\|d\|_V^2. $$ {contr}
 Con $\rho=\alpha/M^2$ el factor es $1-\alpha^2/M^2<1$, y $T$ es una contracción en un espacio completo. El teorema del punto fijo de Banach entrega existencia y unicidad. La estimación se obtiene con $v=u$, pues $\alpha\|u\|_V^2\le a(u,u)=\ell(u)\le\|\ell\|_{V'}\|u\|_V$.
 :::
-La desigualdad @eq:estabil es la dependencia continua, y por linealidad controla el efecto de una perturbación en los datos. El teorema reúne las tres condiciones de Hadamard y no requiere simetría. Se aplica sin cambios a $V_h\subset V$, con las mismas constantes, de manera que el problema discreto está bien planteado *uniformemente en $h$*. Esa uniformidad es la estabilidad del método de Galerkin.
+La desigualdad @eq:estabil es la dependencia continua, y con ella el teorema reúne las tres condiciones de Hadamard. Se aplica sin cambios a $V_h\subset V$, con las mismas constantes, de manera que el problema discreto está bien planteado *uniformemente en $h$*. Esa uniformidad es la estabilidad del método de Galerkin.
 
 :::ej[verif] Verificación de las hipótesis
 Sea $a(w,v)=\int_0^1(k\,w'v'+c\,wv)\,dx$ en $V=H^1_0(0,1)$ con la norma $|v|_1=\|v'\|$, $0<k_0\le k\le k_1$ y $0\le c\le c_1$. Por Cauchy–Schwarz y Poincaré $M=k_1+\tfrac12c_1$, y al descartar el término no negativo $\alpha=k_0$. Para $\ell(v)=\int fv\,dx$ se tiene $\|\ell\|_{V'}\le\tfrac1{\sqrt2}\|f\|$. El cociente $M/\alpha$, que aparecerá en todas las estimaciones, está gobernado por el contraste $k_1/k_0$.
 :::
+
+:::prop[resid] El residuo mide el error
+Sea $u$ la solución y $r_w(v)=a(w,v)-\ell(v)$ el residuo de una función cualquiera $w\in V$. Entonces
+$$ \alpha\,\|u-w\|_V\le\|r_w\|_{V'}\le M\,\|u-w\|_V. $$ {residuo}
+:::
+:::dem
+Como $\ell(v)=a(u,v)$, se tiene $r_w(v)=a(w-u,v)$, y la cota superior es la continuidad. Con $v=w-u$ la coercividad entrega $\alpha\|w-u\|_V^2\le r_w(w-u)\le\|r_w\|_{V'}\|w-u\|_V$.
+:::
+El resultado vale para toda aproximación $w$, sin importar cómo se obtuvo, y $r_w$ se calcula sin conocer $u$. La norma del residuo que equivale al error es la dual, no la de $L^2$. De aquí provienen el estimador a posteriori del capítulo 7 y la crítica a las PINN del capítulo 10.
 
 # El lema de Céa
 :::teo[cea] Lema de Céa
@@ -1814,26 +1890,50 @@ Se divide por $\alpha\|u-u_h\|_V$ y se toma ínfimo. En el caso simétrico, el @
 :::
 El resultado se denomina *cuasi-optimalidad*. Separa dos cuestiones independientes, ya que la ecuación diferencial interviene sólo en $M/\alpha$ y el espacio discreto sólo en el error de mejor aproximación. El segundo es un problema de teoría de la aproximación en el que la ecuación ya no aparece.
 
+En un programa se resuelve en realidad $a_h(u_h,v_h)=\ell_h(v_h)$, con integrales aproximadas por cuadratura. El efecto se estima con la misma técnica.
+
+:::teo[strang] Primer lema de Strang
+Si $a_h$ es coerciva en $V_h$ con constante $\alpha$ independiente de $h$, entonces para todo $v_h\in V_h$
+$$ \|u-u_h\|_V\le\Big(1+\frac M\alpha\Big)\|u-v_h\|_V+\frac1\alpha\big(\delta_a(v_h)+\delta_\ell\big), $$ {strangeq}
+donde $\delta_a(v_h)$ y $\delta_\ell$ son las normas en $V_h'$ de $w_h\mapsto a(v_h,w_h)-a_h(v_h,w_h)$ y de $\ell-\ell_h$.
+:::
+:::dem
+Sea $w_h=u_h-v_h$. Por coercividad $\alpha\|w_h\|_V^2\le a_h(u_h-v_h,w_h)=\ell_h(w_h)-a_h(v_h,w_h)$. Se suma y resta $a(v_h,w_h)$ y se usa $\ell(w_h)=a(u,w_h)$, con lo que el lado derecho es
+$$ a(u-v_h,w_h)+\big[a(v_h,w_h)-a_h(v_h,w_h)\big]+\big[\ell_h(w_h)-\ell(w_h)\big]. $$
+Se acota cada término por su norma dual, se divide por $\|w_h\|_V$ y se aplica la desigualdad triangular a $u-u_h=(u-v_h)-w_h$.
+:::
+Las modificaciones que rompen la ortogonalidad se llaman *crímenes variacionales*. Además de la cuadratura lo son reemplazar un borde curvo por una poligonal o imponer una condición de Dirichlet de manera aproximada. El lema indica que son inofensivos mientras su efecto no supere al error de aproximación. Con $P_1$, punto medio y $k,f\in C^2$ las perturbaciones son $O(h^2)$ y el orden $1$ en $H^1$ se conserva.
+
 # Error de interpolación
 Para $v\in C([0,1])$, el *interpolante de Lagrange* $I_hv\in X_h$ es la función que coincide con $v$ en los nodos. Como $I_hu\in V_h$, el ínfimo de @eq:cea está acotado por $\|u-I_hu\|_V$. Denotamos por $H^2(0,1)$ el espacio de las funciones de $H^1$ cuya derivada también está en $H^1$.
 
+La demostración sigue un patrón que se repite en toda la teoría. Se traslada cada elemento al de referencia, se prueba ahí una desigualdad en la que $h$ no aparece y se vuelve. El cambio de variable es el que produce las potencias de $h$. Se llama *argumento de homogeneidad* o de escala.
+
+:::lema[refer] Desigualdad en el elemento de referencia
+Si $w\in H^2(0,1)$ y $w(0)=w(1)=0$, entonces $\|w'\|\le\tfrac1{\sqrt2}\|w''\|$ y $\|w\|\le\tfrac1{\sqrt2}\|w'\|$.
+:::
+:::dem
+Como $w'$ es continua, por el teorema de Rolle existe $\xi$ con $w'(\xi)=0$. Cauchy–Schwarz entrega $|w'(s)|^2=|\int_\xi^sw''|^2\le|s-\xi|\,\|w''\|^2$. Se integra en $s$ y se usa $\int_0^1|s-\xi|\,ds=\tfrac12\big(\xi^2+(1-\xi)^2\big)\le\tfrac12$. La segunda desigualdad es la del @poinc.
+:::
+
 :::teo[interp] Estimaciones de interpolación
-Sea $u\in H^2(0,1)$. Entonces
-$$ \|(u-I_hu)'\|\le h\,\|u''\|,\qquad\|u-I_hu\|\le h^2\,\|u''\|. $$ {inter}
+Sea $u\in H^2(0,1)$. En cada elemento $\|(u-I_hu)'\|_{K_e}\le\frac{h_e}{\sqrt2}\|u''\|_{K_e}$, y en consecuencia
+$$ \|(u-I_hu)'\|\le\frac h{\sqrt2}\,\|u''\|,\qquad\|u-I_hu\|\le\frac{h^2}2\,\|u''\|. $$ {inter}
 Si $u\in C^2([0,1])$ se tiene además $\|u-I_hu\|_\infty\le\frac{h^2}8\|u''\|_\infty$.
 :::
 :::dem
-Se trabaja en un elemento $K_e=[x_{e-1},x_e]$ con $\eta=u-I_hu$. Como $\eta$ se anula en ambos extremos y $\eta'$ es continua, por el teorema de Rolle existe $\xi\in K_e$ con $\eta'(\xi)=0$. En $K_e$ se cumple $\eta''=u''$, ya que $I_hu$ es lineal, y por Cauchy–Schwarz
-$$ |\eta'(x)|^2=\Big|\int_\xi^xu''\,ds\Big|^2\le h_e\int_{K_e}(u'')^2\,ds. $$
-Al integrar en $K_e$ resulta $\|\eta'\|_{K_e}^2\le h_e^2\|u''\|_{K_e}^2$. Del mismo modo $|\eta(x)|^2=|\int_{x_{e-1}}^x\eta'|^2\le h_e\|\eta'\|_{K_e}^2$ e integrando $\|\eta\|_{K_e}^2\le h_e^2\|\eta'\|_{K_e}^2\le h_e^4\|u''\|_{K_e}^2$. Se suma sobre los elementos.
+Sea $\eta=u-I_hu$ y $w(s)=\eta(x_{e-1}+h_es)$, que se anula en $s=0$ y $s=1$. Cada derivada respecto de $s$ aporta un factor $h_e$, de modo que $w'=h_e\eta'$ y $w''=h_e^2\eta''=h_e^2u''$, porque $I_hu$ es lineal en $K_e$. Con $dx=h_e\,ds$, el @refer se traduce en
+$$ h_e\,\|\eta'\|_{K_e}^2\le\tfrac12\,h_e^3\,\|u''\|_{K_e}^2,\qquad\text{es decir,}\qquad\|\eta'\|_{K_e}^2\le\tfrac12h_e^2\,\|u''\|_{K_e}^2. $$
+Del mismo modo $\|\eta\|_{K_e}^2\le\tfrac12h_e^2\|\eta'\|_{K_e}^2$. Se suma sobre los elementos.
 
 Para la estimación uniforme se fija $x$ en el interior de $K_e$ y se considera $g(t)=\eta(t)-\eta(x)\frac{(t-x_{e-1})(t-x_e)}{(x-x_{e-1})(x-x_e)}$, que se anula en $x_{e-1}$, $x$ y $x_e$. Aplicando Rolle dos veces existe $\zeta$ con $g''(\zeta)=0$, es decir, $\eta(x)=\tfrac12u''(\zeta)(x-x_{e-1})(x-x_e)$, y el producto está acotado por $h_e^2/4$.
 :::
+La versión local contiene más información que la global. Al sumar sin reemplazar $h_e$ por $h$ queda $\|(u-I_hu)'\|^2\le\tfrac12\sum_eh_e^2\|u''\|_{K_e}^2$, que indica dónde conviene refinar. Los elementos deben ser pequeños donde $u''$ es grande y pueden ser grandes donde la solución es casi lineal. Es el principio de las *mallas graduadas*.
 
 # Convergencia
 :::teo[convh1] Estimación a priori en $H^1$
 Sea $u\in H^2(0,1)\cap H^1_0(0,1)$ solución del problema con $a$ continua y coerciva en la norma $|\cdot|_1$. Entonces
-$$ \|(u-u_h)'\|\le\frac M\alpha\,h\,\|u''\|. $$ {apriori}
+$$ \|(u-u_h)'\|\le\frac M\alpha\,\frac h{\sqrt2}\,\|u''\|. $$ {apriori}
 :::
 :::dem
 Se combinan @eq:cea y @eq:inter.
@@ -1843,11 +1943,11 @@ Si sólo se sabe que $u\in H^1_0$, la convergencia sigue siendo cierta, aunque s
 En la norma $L^2$ se gana un orden mediante un *argumento de dualidad*.
 
 :::teo[nitsche] Aubin–Nitsche
-Para $a(u,v)=\int_0^1u'v'\,dx$ en $H^1_0(0,1)$ se cumple $\|u-u_h\|\le h\,\|(u-u_h)'\|\le h^2\,\|u''\|$.
+Para $a(u,v)=\int_0^1u'v'\,dx$ en $H^1_0(0,1)$ se cumple $\|u-u_h\|\le\frac h{\sqrt2}\,\|(u-u_h)'\|\le\frac{h^2}2\,\|u''\|$.
 :::
 :::dem
 Sea $e=u-u_h$ y sea $\phi\in H^1_0$ la solución del *problema dual* $-\phi''=e$. Entonces $\phi\in H^2$ y $\|\phi''\|=\|e\|$. Como $e$ se anula en los extremos,
-$$ \|e\|^2=\int_0^1e\,(-\phi'')\,dx=a(e,\phi)=a(e,\phi-I_h\phi)\le\|e'\|\,\|(\phi-I_h\phi)'\|\le\|e'\|\,h\,\|\phi''\|=h\,\|e'\|\,\|e\|. $$
+$$ \|e\|^2=\int_0^1e\,(-\phi'')\,dx=a(e,\phi)=a(e,\phi-I_h\phi)\le\|e'\|\,\|(\phi-I_h\phi)'\|\le\|e'\|\,\frac h{\sqrt2}\,\|\phi''\|=\frac h{\sqrt2}\,\|e'\|\,\|e\|. $$
 La tercera igualdad es la ortogonalidad de Galerkin. Se simplifica $\|e\|$ y se usa @eq:apriori con $M=\alpha=1$.
 :::
 El ingrediente oculto es la *regularidad elíptica* $\|\phi''\|\le C\|e\|$. En una dimensión es trivial, pero en dos falla en dominios no convexos, y con ella se pierde parte del orden adicional.
@@ -1875,11 +1975,13 @@ En un problema con $k_1/k_0=10^4$ la cota de Céa entrega $\frac M\alpha=10^4$. 
 :::
 
 :::eje
-Sea $a(w,v)=\int_0^1(w'v'+b\,w'v)\,dx$ en $H^1_0(0,1)$ con $b$ constante. Demuestre que es coerciva para todo $b$ y determine $\alpha$ y $M$ en la norma $|\cdot|_1$.
+Sea $a(w,v)=\int_0^1(w'v'+b\,w'v+w\,v)\,dx$ con $b>0$ constante. Demuestre que es coerciva en $H^1_0(0,1)$ para todo $b$ y que en $H^1(0,1)$ deja de serlo si $b>2$. Para lo segundo pruebe con $v=e^{-x}$.
 :::
 :::sol
-Se tiene $\int_0^1v'v\,dx=\tfrac12[v^2]_0^1=0$, de modo que $a(v,v)=|v|_1^2$ y $\alpha=1$ sin importar $b$. Por otra parte $|a(w,v)|\le|w|_1|v|_1+|b|\,|w|_1\|v\|\le\big(1+\tfrac{|b|}{\sqrt2}\big)|w|_1|v|_1$. El problema está bien planteado para todo $b$, pero la constante de Céa crece linealmente con $|b|$. El capítulo 9 muestra que ese crecimiento corresponde a una dificultad real.
+En $H^1_0$ se tiene $\int_0^1v'v\,dx=\tfrac12[v^2]_0^1=0$, de modo que $a(v,v)=\|v\|_1^2$ y $\alpha=1$ sin importar $b$. La constante de continuidad sí crece con $b$, y con ella la de Céa, dificultad que se estudia en el capítulo 9. En $H^1$ el término de borde no se anula. Con $v=e^{-x}$ se cumple $v'=-v$ y $a(v,v)=(2-b)\int_0^1e^{-2x}dx$, que es negativo si $b>2$. La misma expresión es coerciva o no según las condiciones de borde, por lo que la hipótesis debe verificarse en el espacio en que se plantea el problema.
 :::
+
+Lectura complementaria en Brenner y Scott, secciones 2.3 a 2.8, 4.4 y 10.1.
 `);
 </script><script>FEM.teoria(6,R`
 # Formulación débil en varias dimensiones
@@ -1894,7 +1996,23 @@ $$ -\int_\Omega\nabla\!\cdot(k\nabla u)\,v\,dx=\int_\Omega k\,\nabla u\cdot\nabl
 :::dem
 Se aplica el teorema de la divergencia al campo $v\,k\nabla u$, cuya divergencia es $v\,\nabla\!\cdot(k\nabla u)+k\,\nabla u\cdot\nabla v$.
 :::
-El espacio $H^1(\Omega)$ se define como en una dimensión, con derivadas parciales débiles en $L^2(\Omega)$. Para dar sentido a las condiciones de borde se necesita un resultado que no demostraremos. El *teorema de trazas* afirma que la restricción $v\mapsto v|_{\partial\Omega}$, definida para funciones suaves, se extiende a un operador lineal continuo de $H^1(\Omega)$ en $L^2(\partial\Omega)$. Con $V=\{v\in H^1(\Omega):v|_{\Gamma_D}=0\}$, la formulación débil es
+El espacio $H^1(\Omega)$ se define como en una dimensión, con derivadas parciales débiles en $L^2(\Omega)$. Sus elementos están definidos salvo conjuntos de medida nula, y $\partial\Omega$ es uno de ellos, por lo que el valor en el borde necesita una justificación.
+
+:::teo[traza] Teorema de trazas
+Existe $C$, que depende de $\Omega$, tal que $\|v\|_{L^2(\partial\Omega)}^2\le C\,\|v\|\,\|v\|_1$ para toda $v\in C^1(\overline\Omega)$. En consecuencia, la restricción $v\mapsto v|_{\partial\Omega}$ se extiende de manera única a un operador lineal continuo de $H^1(\Omega)$ en $L^2(\partial\Omega)$.
+:::
+:::dem
+Lo probamos en el lado $x=1$ del cuadrado unitario. Para cada $y$ fijo,
+$$ v(1,y)^2=\int_0^1\partial_x\big(x\,v^2\big)\,dx=\int_0^1\big(v^2+2x\,v\,\partial_xv\big)\,dx\le\int_0^1\big(v^2+2|v|\,|\partial_xv|\big)\,dx. $$
+Al integrar en $y$ y usar Cauchy–Schwarz, la norma en el lado cumple $\|v\|_{L^2}^2\le\|v\|^2+2\|v\|\,\|\nabla v\|\le3\,\|v\|\,\|v\|_1$. Para $v\in H^1(\Omega)$ se toman $v_j$ suaves con $v_j\to v$ en $H^1$. La desigualdad aplicada a $v_j-v_i$ muestra que sus restricciones forman una sucesión de Cauchy en $L^2$ del borde, y el límite no depende de la sucesión elegida.
+:::
+Probar una desigualdad para funciones suaves y extenderla por límite es un *argumento de densidad*, y se usa cada vez que se opera con funciones de $H^1$ como si fueran derivables.
+
+:::obs[dimen] Control dimensional
+Si $v$ se mide en $U$ y las longitudes en $L$, en el plano $\|v\|$ tiene unidades $UL$, $\|\nabla v\|$ tiene $U$ y $\|v\|^2$ en el borde tiene $U^2L$. El producto $\|v\|\,\|\nabla v\|$ coincide con esta última, y el término $\|v\|^2$ requiere un factor $1/L$, que en el cuadrado unitario queda oculto. El control no demuestra nada, pero descarta fórmulas falsas y delata de inmediato una potencia de $h$ omitida, tanto en una estimación como en un programa.
+:::
+
+Con $V=\{v\in H^1(\Omega):v|_{\Gamma_D}=0\}$, la formulación débil es
 $$ \int_\Omega k\,\nabla u\cdot\nabla v\,dx=\int_\Omega f\,v\,dx+\int_{\Gamma_N}g\,v\,ds\qquad\forall v\in V. $$ {debil2d}
 
 :::prop[wp2d] Buen planteamiento
@@ -1906,14 +2024,14 @@ La continuidad de $a$ es Cauchy–Schwarz y la de $\ell$ usa además el teorema 
 Para $V=H^1_0(\Omega)$ y $\Omega$ contenido en una franja de ancho $L$, la desigualdad se demuestra como en una dimensión, integrando a lo largo de la dirección transversal, y se obtiene $C_\Omega\le L/\sqrt2$.
 
 :::obs[loglog] La evaluación puntual no es continua
-En dimensión $d\ge2$ el @morrey es falso. En el disco de radio $e^{-1}$, la función $u(x)=\log\log\frac1{|x|}$ no es acotada y sin embargo $\int|\nabla u|^2dx=2\pi\int_0^{1/e}\frac{dr}{r\,\log^2(1/r)}=2\pi<\infty$. Por esta razón una carga puntual no define una forma lineal continua en $H^1(\Omega)$, y el interpolante nodal sólo está definido para funciones más regulares, por ejemplo $u\in H^2(\Omega)\subset C(\overline\Omega)$ si $d\le3$.
+En dimensión $d\ge2$ el @morrey es falso. En el disco de radio $e^{-1}$, la función $u(x)=\log\log\frac1{|x|}$ no es acotada y sin embargo $\int|\nabla u|^2dx=2\pi\int_0^{1/e}\frac{dr}{r\,\log^2(1/r)}=2\pi<\infty$. Por esta razón una carga puntual no define una forma lineal continua en $H^1(\Omega)$, y el interpolante nodal sólo está definido para funciones más regulares. El criterio general es el *teorema de Sobolev*, según el cual $H^k(\Omega)\subset C(\overline\Omega)$ si $k>d/2$. Basta entonces $H^2$ en dos y en tres dimensiones.
 :::
 
 # Triangulaciones
 :::def[malla] Triangulación conforme y regular
 Una *triangulación* $\mathcal T_h$ de un polígono $\Omega$ es una partición en triángulos cerrados tal que la intersección de dos cualesquiera es vacía, un vértice común o un lado completo común. Sea $h_T$ el diámetro de $T$ y $\rho_T$ el diámetro de su círculo inscrito. Una familia $\{\mathcal T_h\}$ es *regular* si existe $\sigma$, independiente de $h$, con $h_T/\rho_T\le\sigma$ para todo $T$.
 :::
-La primera condición excluye los *nodos colgantes*, vértices situados en el interior de un lado ajeno, que romperían la continuidad y con ella la conformidad en $H^1$. La segunda impide que los triángulos degeneren al refinar y equivale a una cota inferior uniforme para el ángulo mínimo.
+La primera condición excluye los *nodos colgantes*, vértices situados en el interior de un lado ajeno, que romperían la continuidad y con ella la conformidad en $H^1$. La segunda impide que los triángulos degeneren al refinar y equivale a una cota inferior uniforme para el ángulo mínimo. La malla debe respetar además los datos. Los puntos donde cambia el tipo de condición de borde deben ser vértices, y las interfaces entre materiales deben estar formadas por lados.
 
 El espacio $X_h=\{v\in C(\overline\Omega):v|_T\in P_1\ \forall T\in\mathcal T_h\}$ tiene como base nodal las funciones $\varphi_i$ con $\varphi_i(P_j)=\delta_{ij}$, cuyo soporte es la unión de los triángulos que comparten el vértice $P_i$.
 
@@ -1945,7 +2063,13 @@ Los vértices se pueden arrastrar y las lecturas entregan el área, los ángulos
 3. Aplaste el triángulo manteniendo la base. Una altura tiende a cero, el gradiente correspondiente crece como $1/H$ y la diagonal de $K^{(T)}$ diverge. Relacione este hecho con la definición de familia regular.
 :::
 
-# Transformación afín y matriz de masa
+# Grados superiores, transformación afín y matriz de masa
+:::prop[pdos] Elemento $P_2$ en el triángulo
+Los polinomios de grado a lo más $p$ en dos variables forman un espacio de dimensión $\tfrac12(p+1)(p+2)$. Un $q\in P_2$ queda determinado por sus valores en los tres vértices y en los tres puntos medios de los lados, y una función $P_2$ a trozos definida por esos valores es continua en $\Omega$.
+:::
+:::dem
+Son seis grados de libertad para un espacio de dimensión $6$, y por el @unisol basta suponer que $q$ se anula en los seis puntos. En el lado $\lambda_1=0$, $q$ es un polinomio de grado $2$ en una variable con tres ceros, luego es nulo ahí y $q=\lambda_1r$ con $r\in P_1$. En el lado $\lambda_2=0$ se tiene $\lambda_1r=0$, de donde $r=0$ en ese lado y $r=c\,\lambda_2$. En el punto medio del lado $\lambda_3=0$ queda $0=c\cdot\tfrac12\cdot\tfrac12$, es decir, $c=0$. La continuidad se debe a que los tres nodos de un lado determinan a $q$ en ese lado, y son comunes a los dos triángulos que lo comparten.
+:::
 Para grados superiores o coeficientes variables se integra en el triángulo de referencia $\hat T$, de vértices $(0,0)$, $(1,0)$ y $(0,1)$, mediante
 $$ F_T(\hat x)=P_1+J\hat x,\qquad J=\begin{pmatrix}x_2-x_1&x_3-x_1\\y_2-y_1&y_3-y_1\end{pmatrix},\qquad|\det J|=2|T|. $$ {jac}
 Si $\hat v=v\circ F_T$, la regla de la cadena entrega $\hat\nabla\hat v=J^T(\nabla v)\circ F_T$, y por lo tanto
@@ -1956,14 +2080,21 @@ de la cual $\int_T\lambda_i^2=\tfrac{|T|}6$ e $\int_T\lambda_i\lambda_j=\tfrac{|
 $$ M^{(T)}=\frac{|T|}{12}\begin{pmatrix}2&1&1\\1&2&1\\1&1&2\end{pmatrix}. $$ {mt}
 
 # Estimación del error en dos dimensiones
-El teorema de Rolle ya no está disponible y se reemplaza por un argumento de compacidad.
+El argumento de homogeneidad del capítulo 5 se mantiene sin cambios. Lo único que debe reemplazarse es la desigualdad en el elemento de referencia, porque el teorema de Rolle no está disponible.
+
+:::lema[bhl] Bramble–Hilbert
+Existe $\hat C$ tal que $\|w-\hat Iw\|_{H^1(\hat T)}\le\hat C\,|w|_{H^2(\hat T)}$ para toda $w\in H^2(\hat T)$, donde $\hat I$ es la interpolación lineal en los vértices.
+:::
+:::dem
+Si fuera falso, existirían $w_n$ tales que $z_n=w_n-\hat Iw_n$ cumple $\|z_n\|_{H^1}=1$ y $|z_n|_{H^2}=|w_n|_{H^2}\to0$. La sucesión $(z_n)$ está acotada en $H^2(\hat T)$, y por el teorema de Rellich una subsucesión converge en $H^1(\hat T)$. Como $|z_n|_{H^2}\to0$, la convergencia es también en $H^2(\hat T)$, y el límite $z$ tiene segundas derivadas nulas, es decir, $z\in P_1$. La evaluación en los vértices es continua en $H^2(\hat T)$, de modo que $\hat Iz=0$. Un polinomio de $P_1$ que se anula en los tres vértices es nulo, y eso contradice $\|z\|_{H^1}=1$.
+:::
 
 :::teo[bh] Interpolación en familias regulares
 Sea $\{\mathcal T_h\}$ una familia regular de triangulaciones y $u\in H^2(\Omega)$. Existe $C$, que depende sólo de $\sigma$, tal que
 $$ \|\nabla(u-I_hu)\|\le C\,h\,|u|_{H^2(\Omega)},\qquad\|u-I_hu\|\le C\,h^2\,|u|_{H^2(\Omega)}. $$ {int2d}
 :::
 :::dem
-Damos la estructura del argumento. En $\hat T$ el operador $\hat v\mapsto\hat v-\hat I\hat v$ es continuo de $H^2(\hat T)$ en $H^1(\hat T)$ y se anula en $P_1$. El lema de Bramble–Hilbert, que se prueba por compacidad, implica $\|\hat v-\hat I\hat v\|_{H^1(\hat T)}\le\hat C\,|\hat v|_{H^2(\hat T)}$. Al transformar a $T$ con @eq:jac, cada derivada introduce $J$ o $J^{-1}$, con $\|J\|\le Ch_T$ y $\|J^{-1}\|\le C/\rho_T$. El resultado es $\|\nabla(u-I_hu)\|_T\le C\,\frac{h_T^2}{\rho_T}\,|u|_{H^2(T)}\le C\sigma\,h_T\,|u|_{H^2(T)}$, y se suma sobre los triángulos.
+Se aplica el @bhl a $\hat u=u\circ F_T$. Al volver a $T$ con @eq:jac, cada derivada introduce $J$ o $J^{-1}$, con $\|J\|\le Ch_T$ y $\|J^{-1}\|\le C/\rho_T$, y los factores $|\det J|$ se cancelan. El resultado es $\|\nabla(u-I_hu)\|_T\le C\,\frac{h_T^2}{\rho_T}\,|u|_{H^2(T)}\le C\sigma\,h_T\,|u|_{H^2(T)}$, y se suma sobre los triángulos.
 :::
 Junto con el lema de Céa se obtiene $\|\nabla(u-u_h)\|\le C\frac{k_1}{k_0}h\,|u|_{H^2}$. La hipótesis $u\in H^2(\Omega)$, automática en una dimensión cuando $f\in L^2$ y $k$ es suave, es ahora una restricción sobre la geometría y se analiza en el capítulo 7.
 
@@ -1981,6 +2112,8 @@ Demuestre @eq:bary para $a=2$, $b=c=0$ integrando en el triángulo de referencia
 :::sol
 Por simetría basta considerar $\lambda_2$, que en $\hat T$ es la primera coordenada $\hat x$. Entonces $\int_T\lambda_2^2\,dx=2|T|\int_0^1\int_0^{1-\hat y}\hat x^2\,d\hat x\,d\hat y=2|T|\int_0^1\frac{(1-\hat y)^3}3\,d\hat y=\frac{2|T|}{12}=\frac{|T|}6$, y la fórmula entrega $2|T|\cdot\frac{2!}{4!}=\frac{|T|}6$.
 :::
+
+Lectura complementaria en Brenner y Scott, secciones 1.6, 3.2, 4.3, 4.4 y 5.1 a 5.4. Las secciones 4.1 a 4.3 demuestran el lema de Bramble–Hilbert de manera constructiva, con constantes explícitas en la geometría.
 `);
 </script><script>FEM.teoria(7,R`
 # Estructura del programa
@@ -2000,7 +2133,7 @@ Un nodo interior pertenece a seis triángulos, en dos de los cuales ocupa el án
 Al dividir por $h^2$ se reconoce el esquema de diferencias finitas para $-\Delta$. La ventaja de elementos finitos no está en este caso, sino en que la misma construcción se aplica sin cambios a geometrías, coeficientes y condiciones de borde generales.
 
 # Regularidad elíptica y singularidades de esquina
-Las tasas del capítulo 5 requieren $u\in H^2(\Omega)$. El siguiente teorema, que citamos sin demostración, indica cuándo se dispone de esa regularidad.
+Las tasas del capítulo 5 requieren $u\in H^2(\Omega)$, es decir, que $\Delta u=-f$ controle por sí solo a *todas* las segundas derivadas. En $\mathbb R^d$ esto se ve con la transformada de Fourier, pues $\widehat{\partial_i\partial_ju}=\frac{\xi_i\xi_j}{|\xi|^2}\,\widehat{\Delta u}$ y el factor está acotado por $1$. En un dominio acotado la dificultad está en el borde. Citamos sin demostración el resultado que usaremos.
 
 :::teo[regel] Regularidad en polígonos convexos
 Sea $\Omega$ un polígono convexo y $f\in L^2(\Omega)$. La solución de $-\Delta u=f$ con $u=0$ en $\partial\Omega$ pertenece a $H^2(\Omega)$ y $|u|_{H^2(\Omega)}\le\|f\|$.
@@ -2020,6 +2153,10 @@ y $a=\pi/\omega>1$ equivale a $\omega<\pi$.
 :::
 La solución de un problema con $f\in L^2$ en un polígono se descompone como $u=u_{\text{reg}}+\sum_jc_js_j$, con $u_{\text{reg}}\in H^2$ y un término singular por cada *esquina entrante*, es decir, con ángulo interior mayor que $\pi$. Los coeficientes $c_j$ se llaman *factores de intensidad*.
 
+:::obs[mixta] Cambio en el tipo de condición
+Si en un lado del sector se impone Dirichlet y en el otro Neumann, el mismo cálculo entrega $s=r^{\pi/(2\omega)}\operatorname{sen}\big(\tfrac\pi{2\omega}\theta\big)$, y la regularidad $H^2$ se pierde desde $\omega>\tfrac\pi2$. En un borde recto ($\omega=\pi$) el punto donde cambia la condición produce una singularidad $r^{1/2}$, más fuerte que la de una L, aunque la geometría no tenga ninguna esquina. Es una causa frecuente de tasas bajas inesperadas.
+:::
+
 :::fig[figesq] esquina | Función singular en un sector de ángulo $\omega$. El color representa $|\nabla s|$ y las curvas blancas son isotermas. Al cruzar $\omega=\pi$ el exponente $\pi/\omega$ pasa por $1$ y el gradiente en el vértice cambia de anularse a no estar acotado.
 :::
 
@@ -2027,7 +2164,7 @@ La solución de un problema con $f\in L^2$ en un polígono se descompone como $u
 Si $\omega>\pi$ es el mayor ángulo interior y $\beta=\pi/\omega$, en mallas cuasiuniformes de elementos $P_1$ se tiene $\|\nabla(u-u_h)\|=O(h^{\beta})$ y $\|u-u_h\|=O(h^{2\beta})$, y ambas tasas se alcanzan cuando el factor de intensidad es no nulo.
 :::
 :::dem
-Se justifica la primera. Los triángulos situados a distancia $r\gtrsim h$ del vértice contribuyen $h^2\int_h^Rr^{2\beta-3}dr\sim h^{2\beta}$ al cuadrado del error de interpolación. En los que tocan el vértice, el error es del orden de la propia función, $\int_0^hr^{2\beta-1}dr\sim h^{2\beta}$. En la norma $L^2$ el problema dual de Aubin–Nitsche hereda la misma singularidad, por lo que se gana un factor $h^\beta$ y no $h$.
+Se justifica la primera. Los triángulos situados a distancia $r\gtrsim h$ del vértice contribuyen $h^2\int_h^Rr^{2\beta-3}dr\sim h^{2\beta}$ al cuadrado del error de interpolación. En los que tocan el vértice, el error es del orden de la propia función, $\int_0^hr^{2\beta-1}dr\sim h^{2\beta}$. En la norma $L^2$ el problema dual de Aubin–Nitsche hereda la misma singularidad, por lo que se gana un factor $h^\beta$ y no $h$. Tampoco se puede esperar más, porque el @carga y Cauchy–Schwarz entregan $\|\nabla(u-u_h)\|^2=(f,u-u_h)\le\|f\|\,\|u-u_h\|$, y el error en $L^2$ no puede ser de orden mayor que el cuadrado del error de energía.
 :::
 Para la L, $\omega=\tfrac{3\pi}2$ y las tasas son $\tfrac23$ y $\tfrac43$. Aumentar el grado no las mejora, y una tasa observada de $0.66$ en este dominio confirma que el programa es correcto.
 
@@ -2045,8 +2182,10 @@ $$ \kappa(K)=\frac{\mu_{\max}}{\mu_{\min}}\approx\frac4{\pi^2h^2}. $$ {kappa}
 En general, para mallas cuasiuniformes en dimensión $d$ y operadores de segundo orden, $\kappa(K)=O(h^{-2})$.
 :::
 :::dem
-El vector $w_i=\operatorname{sen}(j\pi x_i)$ se anula en $i=0$ e $i=N$, y de $w_{i-1}+w_{i+1}=2\cos(j\pi h)\,w_i$ se obtiene $(Kw)_i=\frac2h(1-\cos j\pi h)\,w_i$. Para el caso general se combina Poincaré, que acota $\mu_{\min}\ge c\,h^d$, con la *desigualdad inversa* $\|\nabla v_h\|\le C\,h^{-1}\|v_h\|$, válida en espacios de polinomios a trozos, que acota $\mu_{\max}\le C\,h^{d-2}$.
+El vector $w_i=\operatorname{sen}(j\pi x_i)$ se anula en $i=0$ e $i=N$, y de $w_{i-1}+w_{i+1}=2\cos(j\pi h)\,w_i$ se obtiene $(Kw)_i=\frac2h(1-\cos j\pi h)\,w_i$. Para el caso general se combina Poincaré, que acota $\mu_{\min}\ge c\,h^d$, con la *desigualdad inversa* $\|\nabla v_h\|\le C\,h^{-1}\|v_h\|$, que acota $\mu_{\max}\le C\,h^{d-2}$. Esta última se prueba por homogeneidad, porque en $\hat T$ las normas de un espacio de polinomios de grado fijo son todas equivalentes, y es falsa para funciones generales.
 :::
+El refinamiento local no empeora sustancialmente este cuadro. En dos dimensiones y con familias regulares se tiene $\kappa(K)\le C\,N\big(1+|\log(N\,h_{\min}^2)|\big)$, de manera que lo determinante es el número de nodos y no el elemento más pequeño.
+
 El condicionamiento determina el costo de los métodos iterativos. El gradiente conjugado satisface $\|e_m\|_K\le2\big(\frac{\sqrt\kappa-1}{\sqrt\kappa+1}\big)^m\|e_0\|_K$ y requiere $O(h^{-1})$ iteraciones, mientras que el descenso de gradiente requiere $O(h^{-2})$. Con precondicionamiento *multigrid* el número de iteraciones es independiente de $h$ y el costo total es $O(N)$.
 
 # Estimación a posteriori y adaptividad
@@ -2058,11 +2197,11 @@ $$ \eta_T^2=h_T^2\,\|f\|_T^2+\tfrac12\sum_{E\in\mathcal E_T}h_E\,\big\|[\partial
 Existe $C$, que depende sólo de la regularidad de la malla, tal que $\|\nabla(u-u_h)\|\le C\big(\sum_T\eta_T^2\big)^{1/2}$.
 :::
 :::dem
-Sea $e=u-u_h$. Por ortogonalidad, para cualquier $v_h\in V_h$, $\|\nabla e\|^2=a(e,e-v_h)=\ell(e-v_h)-a(u_h,e-v_h)$. Se integra por partes en cada triángulo, donde $\Delta u_h=0$,
-$$ \|\nabla e\|^2=\sum_T\int_Tf\,(e-v_h)\,dx-\sum_E\int_E[\partial_nu_h]\,(e-v_h)\,ds. $$
-Se elige $v_h$ como el cuasi-interpolante de Clément de $e$, que está definido en $H^1$ y cumple $\|e-v_h\|_T\le Ch_T\|\nabla e\|_{\omega_T}$ y $\|e-v_h\|_E\le Ch_E^{1/2}\|\nabla e\|_{\omega_E}$, con $\omega_T$ y $\omega_E$ entornos de $T$ y $E$. Cauchy–Schwarz y el solapamiento acotado de los entornos entregan el resultado.
+Por la @resid basta acotar la norma dual del residuo $r_h(v)=a(u_h,v)-\ell(v)$. Como $r_h$ se anula en $V_h$, para $v\in V$ se puede restar cualquier $v_h\in V_h$. Se integra por partes en cada triángulo, donde $\Delta u_h=0$,
+$$ -r_h(v)=\sum_T\int_Tf\,(v-v_h)\,dx-\sum_E\int_E[\partial_nu_h]\,(v-v_h)\,ds. $$
+Se elige $v_h$ como el cuasi-interpolante de Clément de $v$, que está definido en $H^1$ y cumple $\|v-v_h\|_T\le Ch_T\|\nabla v\|_{\omega_T}$ y $\|v-v_h\|_E\le Ch_E^{1/2}\|\nabla v\|_{\omega_E}$, con $\omega_T$ y $\omega_E$ entornos de $T$ y $E$. Cauchy–Schwarz y el solapamiento acotado de los entornos entregan $|r_h(v)|\le C\big(\sum_T\eta_T^2\big)^{1/2}\|\nabla v\|$.
 :::
-Los dos términos tienen significado. El primero mide el residuo de la ecuación en el interior de cada elemento y el segundo el salto del flujo entre elementos, que en la solución exacta es nulo. El *método adaptativo* itera el ciclo resolver, estimar, marcar y refinar, en el que se subdividen los triángulos que concentran una fracción fija de $\sum\eta_T^2$ (criterio de Dörfler). Para la L recupera la tasa óptima $\|\nabla(u-u_h)\|=O(N^{-1/2})$ respecto del número de incógnitas.
+Los dos términos tienen significado. El primero mide el residuo de la ecuación en el interior de cada elemento y el segundo el salto del flujo entre elementos, que en la solución exacta es nulo. El estimador es además *eficiente*. Si $f$ es polinomial a trozos, $\eta_T\le C\,\|\nabla(u-u_h)\|_{\omega_T}$, de modo que un indicador grande señala un error grande en ese lugar. El recíproco local es falso, porque una singularidad lejana puede contaminar la solución donde el indicador es pequeño. El *método adaptativo* itera el ciclo resolver, estimar, marcar y refinar, en el que se subdividen los triángulos que concentran una fracción fija de $\sum\eta_T^2$ (criterio de Dörfler). Para la L recupera la tasa óptima $\|\nabla(u-u_h)\|=O(N^{-1/2})$ respecto del número de incógnitas.
 
 # Complejidad y dimensión
 En dimensión $d$ una malla uniforme tiene $N\sim h^{-d}$ nodos, y un método de orden $p$ satisface
@@ -2083,6 +2222,8 @@ Verifique que $\kappa(K)$ se multiplica aproximadamente por $4$ al dividir $h$ p
 :::sol
 De @eq:kappa, $\kappa\propto h^{-2}$. Con $h=10^{-2}$ se tiene $\kappa\approx4053$ y $\sqrt\kappa\approx63.7$. Se necesita $2\big(\frac{62.7}{64.7}\big)^m\le10^{-6}$, es decir, $m\ge\frac{\ln(2\cdot10^6)}{-\ln0.9691}\approx462$. La cota es pesimista en este caso, ya que en aritmética exacta el método termina en a lo más $99$ pasos, la dimensión del sistema. En dos dimensiones, con la misma $h$ y $N\approx10^4$, la cota sí es representativa.
 :::
+
+Lectura complementaria en Brenner y Scott, secciones 4.5, 5.5 y 9.1 a 9.7.
 `);
 </script><script>FEM.teoria(8,R`
 # El problema parabólico modelo
@@ -2209,6 +2350,10 @@ $$ u(x)=\frac{e^{bx/\varepsilon}-1}{e^{b/\varepsilon}-1}\approx e^{-b(1-x)/\vare
 Es prácticamente nula en todo el intervalo y crece a $1$ en una *capa límite* de espesor $O(\varepsilon/b)$ junto al borde de salida. El límite formal $\varepsilon=0$ es la ecuación de primer orden $bu'=0$, que sólo admite la condición en el borde de entrada, y la capa es el mecanismo que permite satisfacer la condición sobrante. Es un problema de *perturbación singular*. Además $\|u''\|\sim(b/\varepsilon)^{3/2}$, de modo que las estimaciones @eq:inter son útiles sólo si $h\ll\varepsilon/b$.
 :::
 
+:::obs[helm] Cuando no hay coercividad
+La coercividad es suficiente para el buen planteamiento, no necesaria. En la *ecuación de Helmholtz* $-u''-\omega^2u=f$ con Dirichlet homogéneo, $a(v,v)=|v|_1^2-\omega^2\|v\|^2$ toma valores negativos si $\omega>\pi$, y el problema está bien planteado mientras $\omega^2$ no sea un valor propio $(m\pi)^2$. Se cumple la *desigualdad de Gårding* $a(v,v)+\omega^2\|v\|^2\ge|v|_1^2$, y a partir de ella, con el argumento de dualidad del @nitsche, se prueba que el método es cuasi óptimo sólo para $h\le h_0(\omega)$. En mallas más gruesas el sistema puede ser singular o su solución no guardar relación con $u$.
+:::
+
 # Análisis del método de Galerkin
 Sea $h$ uniforme y definamos el *número de Péclet de la malla*
 $$ \mathrm{Pe}=\frac{b\,h}{2\varepsilon}, $$ {pe}
@@ -2300,6 +2445,8 @@ Deduzca la forma débil y la jacobiana de $-(k(u)\,u')'=f$ con Dirichlet homogé
 :::sol
 La forma débil es $\int k(u)\,u'v'\,dx=\int fv\,dx$. Al derivar $R_i=\int k(u_h)u_h'\varphi_i'\,dx-F_i$ respecto de $U_j$ se obtiene $J_{ij}=\int k(u_h)\,\varphi_j'\varphi_i'\,dx+\int k'(u_h)\,\varphi_j\,u_h'\,\varphi_i'\,dx$. El segundo término no es simétrico en $i,j$, de modo que $J$ no lo es salvo que $k'$ sea nula. Si se omite ese término se obtiene la *iteración de Picard*, que es más robusta y converge linealmente.
 :::
+
+Lectura complementaria en Brenner y Scott, secciones 5.6, 5.7 y 8.7.
 `);
 </script><script>FEM.teoria(10,R`
 # Redes neuronales como espacios de aproximación
@@ -2315,7 +2462,19 @@ Una función sombrero en malla uniforme se escribe
 $$ \varphi_i(x)=\tfrac1h\big(\sigma(x-x_{i-1})-2\,\sigma(x-x_i)+\sigma(x-x_{i+1})\big), $$ {hatrelu}
 lo que se comprueba tramo a tramo, pues la pendiente es sucesivamente $0$, $\tfrac1h$, $-\tfrac1h$ y $0$. En general, una función lineal a trozos con pendientes $s_1,\dots,s_N$ es $v(0)+s_1\sigma(x)+\sum_{i\ge1}(s_{i+1}-s_i)\,\sigma(x-x_i)$ en $[0,1]$. El recíproco es claro, porque cada neurona aporta a lo más un quiebre en $x=-b_j/w_j$.
 :::
-La diferencia es que en elementos finitos los quiebres están fijos y en la red son incógnitas. Por eso $V_h$ es un espacio vectorial y $\mathcal N_m$ no lo es, ya que la suma de dos de sus elementos pertenece en general sólo a $\mathcal N_{2m}$. La aproximación en $\mathcal N_m$ es *no lineal* en los parámetros. Lo que se gana es adaptividad. Para $u=x^{3/4}(1-x)$, una malla uniforme aproxima en $H^1$ con orden $N^{-1/4}$, mientras que con quiebres bien ubicados se alcanza $N^{-1}$. Lo que se pierde es la estructura del problema discreto, que deja de ser un sistema lineal y pasa a ser una minimización no convexa.
+La diferencia es que en elementos finitos los quiebres están fijos y en la red son incógnitas. Por eso $V_h$ es un espacio vectorial y $\mathcal N_m$ no lo es, ya que la suma de dos de sus elementos pertenece en general sólo a $\mathcal N_{2m}$. La aproximación en $\mathcal N_m$ es *no lineal* en los parámetros. Lo que se gana es adaptividad, y el caso más simple muestra cuánto.
+
+:::teo[libre] Malla fija y malla elegida según la función
+Se aproxima $u\in H^1(0,1)$ en norma uniforme por funciones constantes en cada uno de $n$ tramos. Sea $A(u)=\int_0^1|u'|\,dx$.
+- Para *toda* malla *existe* $u$ con $A(u)=1$ cuyo error es al menos $\tfrac12$.
+- Para *toda* $u$ *existe* una malla con error a lo más $A(u)/n$.
+:::
+:::dem
+Dada la malla, sea $u$ la función que crece linealmente de $0$ a $1$ en el primer tramo y vale $1$ en el resto. Toda constante dista al menos $\tfrac12$ de alguno de los valores $0$ y $1$. Para la segunda afirmación, $\Phi(x)=\int_0^x|u'|\,ds$ es continua y no decreciente, y se eligen los puntos $x_i$ con $\Phi(x_i)=\tfrac in\,A(u)$. En el tramo $i$ se aproxima por la constante $u(x_{i-1})$, y $|u(x)-u(x_{i-1})|\le\int_{x_{i-1}}^{x_i}|u'|\,ds=A(u)/n$.
+:::
+Las dos afirmaciones difieren sólo en el orden de los cuantificadores. Si la malla se fija de antemano no hay orden de convergencia alguno en esta clase, y si se elige después de conocer $u$ hay orden $1$. Una red con activación escalón y $n-1$ neuronas realiza esa segunda aproximación, con los saltos como parámetros entrenables. El argumento favorece por igual a las mallas adaptativas del capítulo 7, que buscan lo mismo resolviendo un sistema lineal en cada etapa. Para $u=x^{3/4}(1-x)$ y elementos $P_1$ el efecto en $H^1$ es pasar de $N^{-1/4}$ a $N^{-1}$.
+
+Lo que se pierde es la estructura del problema discreto, que deja de ser un sistema lineal y pasa a ser una minimización no convexa.
 
 # Dos formulaciones y sus estimaciones
 Se considera $-u''=f$ en $H^1_0(0,1)$.
@@ -2335,8 +2494,10 @@ La primera afirmación es la identidad @eq:brecha. Para la segunda, $w=v-u$ sati
 :::
 El teorema justifica ambos métodos y señala sus diferencias.
 - *Regularidad*. Ritz requiere $u_\theta\in H^1$ y admite ReLU. PINN requiere $u_\theta\in H^2$, y con ReLU la segunda derivada es una suma de deltas que la evaluación puntual no detecta, por lo que la pérdida deja de controlar el error. Por eso se usa $\tanh$.
-- *Conocimiento del mínimo*. El valor $E[u]$ no se conoce y la pérdida de Ritz no indica cuán cerca se está. La de PINN tiene mínimo conocido, igual a cero, y sirve como estimador a posteriori.
+- *Conocimiento del mínimo*. El valor $E[u]$ no se conoce y la pérdida de Ritz no indica cuán cerca se está. La de PINN tiene mínimo conocido, igual a cero, y sirve como cota a posteriori.
 - *Generalidad*. Ritz necesita un principio variacional y excluye, por ejemplo, la advección. PINN se aplica a cualquier ecuación.
+
+La cota para PINN no es una equivalencia. Si $v_n=u+n^{-3/2}\operatorname{sen}n\pi x$, se tiene $\|(v_n-u)'\|^2=\tfrac{\pi^2}{2n}\to0$ y $\|v_n''+f\|^2=\tfrac{\pi^4n}2\to\infty$, de modo que la pérdida puede ser enorme con un error despreciable, y el optimizador gasta su esfuerzo en oscilaciones irrelevantes. Por la @resid, la norma del residuo que equivale al error es la dual. Las variantes que prueban el residuo contra funciones test, como las *PINN variacionales*, se acercan a esa norma.
 
 Las condiciones de borde se rigen por la clasificación del capítulo 2. En Ritz las naturales se satisfacen automáticamente agregando el término $-q\,u_\theta(1)$ a la energía, y las esenciales se imponen en la construcción, por ejemplo con $u_\theta(x)=x(1-x)\,\mathrm{NN}_\theta(x)$. En PINN todas deben imponerse o penalizarse. Si en Ritz se penaliza una condición de Dirichlet con $\tfrac\gamma2|u_\theta(0)|^2$, el mínimo cumple $k\,\partial_nu=-\gamma\,u$ en ese borde, es decir, una condición de Robin que sólo aproxima a la original, con error $O(1/\gamma)$.
 
@@ -2378,10 +2539,11 @@ Un modelo de lenguaje produce código sintácticamente correcto y plausible, de 
 1. $K\mathbf 1=0$ antes de imponer Dirichlet. Detecta errores en la matriz local y en el ensamblaje.
 2. $\sum_iF_i=\int f$. Detecta pesos de cuadratura y factores de medida omitidos.
 3. Simetría de $K$ cuando $a$ lo es.
-4. Prueba de la parcela con datos *no homogéneos*. Detecta el término $K_{LD}U_D$ omitido y signos en Neumann.
-5. Balance global de flujos con las reacciones, por la @reac.
-6. Tasa de convergencia con una solución manufacturada, que es la prueba decisiva.
-7. Para redes, comparación con una referencia de elementos finitos cuya tasa ya fue verificada.
+4. Escalamiento. Con Dirichlet homogéneo, al ampliar el dominio por un factor $c$ con $k$ y $f$ constantes la solución se multiplica por $c^2$. Detecta jacobianos y potencias de $h$ omitidos.
+5. Prueba de la parcela con datos *no homogéneos*. Detecta el término $K_{LD}U_D$ omitido y signos en Neumann.
+6. Balance global de flujos con las reacciones, por la @reac.
+7. Tasa de convergencia con una solución manufacturada, que es la prueba decisiva.
+8. Para redes, comparación con una referencia de elementos finitos cuya tasa ya fue verificada.
 
 :::lab[caza] Depuración con invariantes
 El programa contiene cuatro errores habituales en código generado. Las cuatro pruebas se recalculan con cada corrección. Antes de modificar una línea, deduzca a partir de las pruebas que fallan en qué etapa está el error, es decir, matriz local, carga, ensamblaje o condiciones de borde.
@@ -2396,7 +2558,7 @@ Se busca la temperatura estacionaria $u$ de un disipador que ocupa $\Omega=(0,2)
 5. Refine, construya una tabla con la temperatura mínima y el flujo, y estime las tasas.
 
 :::obs[expo] Regularidad en el proyecto
-En el vértice $(1,1)$ concurren una esquina entrante de $270^\circ$ con condiciones de tipo Neumann y la interfaz entre los materiales. Al buscar soluciones locales $r^a\Phi(\theta)$ con las condiciones @eq:salto en la interfaz se llega a $\tan(a\pi)+5\tan(a\pi/2)=0$, cuya menor raíz positiva es $a\approx0.553$, inferior al valor $\tfrac23$ del caso homogéneo. La discontinuidad del coeficiente empeora la regularidad, y no cabe esperar orden $2$ en ninguna de las cantidades pedidas.
+En el vértice $(1,1)$ concurren una esquina entrante de $270^\circ$ con condiciones de tipo Neumann y la interfaz entre los materiales. Al buscar soluciones locales $r^a\Phi(\theta)$ con las condiciones @eq:salto en la interfaz se llega a $\tan(a\pi)+5\tan(a\pi/2)=0$, cuya menor raíz positiva es $a\approx0.553$, inferior al valor $\tfrac23$ del caso homogéneo. La discontinuidad del coeficiente empeora la regularidad, y no cabe esperar orden $2$ en ninguna de las cantidades pedidas. El flujo converge mejor que la temperatura. Como $u=1$ en la base y $u_e=0$, el flujo entrante es $Q=a(u,u)$, y el argumento del @carga entrega $Q_h-Q=\|u-u_h\|_a^2$. Se aproxima por exceso y con el doble del orden de la norma de energía, $2a\approx1.11$.
 :::
 
 :::chk
@@ -2406,6 +2568,8 @@ Una red entrenada con pérdida PINN alcanza $L_{\mathrm{PINN}}=10^{-6}$, calcula
 - Nada, porque el problema de optimización no es convexo y el mínimo puede ser local
 > La pérdida es el cuadrado de la norma del residuo, de ahí la raíz. La no convexidad afecta la posibilidad de llegar a una pérdida pequeña, pero una vez alcanzada la cota es válida.
 :::
+
+Lectura complementaria en Brenner y Scott, sección 0.8, donde se desarrolla la comparación del @libre.
 `);
 </script>
 <script>// Parte de cada línea que cambia respecto de la anterior, para destacarla
@@ -2439,10 +2603,10 @@ FEM.marcas = {
 '4g':[R`R_0`,R`\tfrac12h(1-h)`,R`-\tfrac12`,R`-u'(0)`],
 '5a':[R`\alpha\,\|u-u_h\|^2`,R`v_h-u_h`,R`a(u-u_h,\,u-v_h)`,R`M`,R`\frac M\alpha`],
 '5b':[R`e(a)=e(b)=0`,R`\frac{(t-a)(t-b)}{(x-a)(x-b)}`,R`g''(\xi)=0`,R`\frac2{(x-a)(x-b)}`,R`\tfrac12\,u''(\xi)`,R`\tfrac{h^2}8`],
-'5c':[R`e'(\xi)=0`,R`\int_\xi^xu''\,ds`,R`h\int_a^b(u'')^2\,ds`,R`h^2`,R`h\,\|u''\|`],
-'5d':[R`-\phi''=e`,R`(-\phi'')`,R`a(e,\phi)`,R`\phi-I_h\phi`,R`h\,\|\phi''\|`,R`h^2\|u''\|`],
+'5c':[R`w(0)=w(1)=0`,R`|s-\xi|\,\|w''\|^2`,R`\tfrac12\,\|w''\|^2`,R`h_e^2\,u''`,R`\frac{h_e}{\sqrt2}\,\|u''\|`],
+'5d':[R`-\phi''=e`,R`(-\phi'')`,R`a(e,\phi)`,R`\phi-I_h\phi`,R`\frac h{\sqrt2}\,\|\phi''\|`,R`\frac{h^2}2\,\|u''\|`],
 '5e':[R`a(w,v)=(Aw,v)`,R`T(u)=u`,R`d-\rho\,Ad`,R`-2\rho\,(Ad,d)`,R`-2\rho\alpha+\rho^2M^2`,R`<1`],
-'5f':[R`C\,h^p`,R`2^p`,R`\log_2`,R`p\,\log h`],
+'5f':[R`a(u,v)`,R`a(w-u,\,v)`,R`M\,\|u-w\|_V`,R`r_w(w-u)`,R`\alpha\,\|u-w\|_V`],
 '5g':[R`\alpha\,\|u-u_h\|_V^2`,R`a(u-v_h,u-v_h)`,R`M\,\|u-v_h\|_V^2`,R`\sqrt{\tfrac M\alpha}`],
 '6a':[R`\int_{\partial\Omega}\mathbf q\cdot\mathbf n\,ds`,R`v\,k\nabla u`,R`k\,\nabla u\cdot\nabla v`,R`k\,\frac{\partial u}{\partial n}`,R`-\int_{\partial\Omega}k\,\frac{\partial u}{\partial n}\,v\,ds`],
 '6b':[R`\alpha+\beta x+\gamma y`,R`\lambda_1(P_1)=1`,R`\perp`,R`(y_2-y_3,\ x_3-x_2)`,R`2|T|`,R`\frac1{2|T|}`],
@@ -2474,6 +2638,7 @@ FEM.marcas = {
 '10c':[R`1-\tanh^2z`,R`c_jw_j`,R`w_j^2`,R`(u_\theta''+f)^2`],
 '10d':[R`-q\,v(1)`,R`\big(k\,u'(1)-q\big)v(1)`,R`k\,u'(1)=q`,R`x\,\mathrm{NN}_\theta(x)`],
 '10e':[R`\frac1N\sum_{q=1}^Ng(X_q)`,R`\mathbb E[I_N]=I`,R`\frac{\sigma^2}N`,R`\frac\sigma{\sqrt N}`],
+'10g':[R`\int_0^x|u'(s)|\,ds`,R`\frac in\,A`,R`\frac An`,R`\le\frac An`],
 '10f':[R`\beta\,u\,v`,R`1-\tfrac sL`,R`\beta\frac L6`,R`\beta\,\frac L6\begin{pmatrix}2&1\\1&2\end{pmatrix}`]
 };
 </script>
@@ -3040,7 +3205,7 @@ const Teoria = (() => {
   }
   const K = (t, d) => katex.renderToString(d ? t : une(t), { displayMode: !!d, throwOnError: false, strict: false });
   // Demostraciones que además se pueden practicar por niveles
-  const PRAC = { unic: ['1e'], comp: ['1f'], cons: ['1d'], poinc: ['2f'], equiv: ['2c'], ritz: ['2e'], sist: ['3a'], spd: ['3d'], mejor: ['3e'], nodos: ['3f'], locales: ['4a'], cea: ['5a'], interp: ['5b', '5c'], nitsche: ['5d'], lm: ['5e'], green1: ['6a'], gradb: ['6b'], rigt: ['6c', '6f'], cinco: ['7a'], sing: ['7b'], tasas: ['7c'], cond: ['7d'], estabt: ['8d'], lmax: ['8e'], energt: ['8f'], osc: ['9b', '9c'], tau: ['9d'], newtonq: ['9e'], adwp: ['9g'], relu: ['10a'], mc: ['10e'] };
+  const PRAC = { unic: ['1e'], comp: ['1f'], cons: ['1d'], poinc: ['2f'], equiv: ['2c'], ritz: ['2e'], sist: ['3a'], spd: ['3d'], mejor: ['3e'], nodos: ['3f'], locales: ['4a'], cea: ['5a'], interp: ['5c', '5b'], resid: ['5f'], libre: ['10g'], nitsche: ['5d'], lm: ['5e'], green1: ['6a'], gradb: ['6b'], rigt: ['6c', '6f'], cinco: ['7a'], sing: ['7b'], tasas: ['7c'], cond: ['7d'], estabt: ['8d'], lmax: ['8e'], energt: ['8f'], osc: ['9b', '9c'], tau: ['9d'], newtonq: ['9e'], adwp: ['9g'], relu: ['10a'], mc: ['10e'] };
 
   function cuerpo(L) { // líneas a bloques simples
     const o = []; let lista = null; for (const l0 of L) { const l = l0.trim(); let m; if (!l) { lista = null; continue; }
@@ -3398,20 +3563,20 @@ const Glosario = (() => {
     2: { v, a, 'ℓ': l, E, w: 'Función admisible cualquiera.', H, V, L, 'β': beta, 'δ': R`Distribución delta de Dirac.`, C },
     3: { v, a, 'ℓ': l, V, E, H, T: tr, ...ij, n: 'Número de incógnitas.', G: R`Función de Green con polo en $x_i$.`, L },
     4: { N: 'Función de forma en el elemento de referencia.', s: R`Coordenada de referencia, $s\in[0,1]$.`, e: 'Índice del elemento.', L: 'Conjunto de nodos libres.', D: 'Conjunto de nodos de Dirichlet.', c: R`Aplicación de conectividad. $c(e,a)$ es el índice global del nodo local $a$ del elemento $e$.`, R: R`Vector de reacciones, $R=KU-F$.`, 'Σ': 'Conjunto de grados de libertad.', T: 'Elemento, o traspuesta si es superíndice.', a, 'ℓ': l, v, ...ij, m: 'Número de puntos de cuadratura.' },
-    5: { v, a, 'ℓ': l, V, H, L, 'α': al, M, e: R`Error, $e=u-u_h$.`, C, p: 'Orden de convergencia.', I: R`Operador de interpolación nodal. $I_hu$ coincide con $u$ en los nodos.`, 'ϕ': 'Solución del problema dual.', 'ρ': 'Parámetro de la iteración de punto fijo.' },
+    5: { r: R`Residuo, $r_w(v)=a(w,v)-\ell(v)$.`, w: 'Función cualquiera del espacio.', 'η': R`Error de interpolación, $\eta=u-I_hu$.`, 'ξ': 'Punto en que se anula la derivada, por el teorema de Rolle.', s: R`Coordenada de referencia, $s\in[0,1]$.`, 'δ': 'Perturbación de la forma o de la carga, medida en la norma dual.', v, a, 'ℓ': l, V, H, L, 'α': al, M, e: R`Error, $e=u-u_h$.`, C, p: 'Orden de convergencia.', I: R`Operador de interpolación nodal. $I_hu$ coincide con $u$ en los nodos.`, 'ϕ': 'Solución del problema dual.', 'ρ': 'Parámetro de la iteración de punto fijo.' },
     6: { v, a, 'ℓ': l, V, H, L, 'λ': 'Coordenada baricéntrica.', T: R`Triángulo de la malla, de área $|T|$. Como superíndice de una matriz indica traspuesta.`, J: 'Matriz jacobiana de la transformación afín.', P: 'Vértice del triángulo.', M: R`Matriz de masa, $M_{ij}=\int\varphi_j\varphi_i$.`, 'θ': 'Ángulo interior del triángulo.', c: 'Razón de la homotecia.', n: 'Vector normal unitario exterior.', y: 'Segunda coordenada espacial.', C, I: 'Operador de interpolación nodal.', 'ρ': 'Diámetro de la circunferencia inscrita.', d: 'Dimensión del dominio.', ...ij },
     7: { v, H, L, T: 'Triángulo de la malla.', 'ω': 'Ángulo interior de la esquina.', 'θ': 'Coordenada polar angular.', r: 'Distancia al vértice de la esquina.', d: 'Dimensión del dominio.', N: 'Número de incógnitas.', p: 'Orden de convergencia.', 'μ': 'Valor propio de la matriz.', 'κ': R`Número de condición, $\kappa=\mu_{\max}/\mu_{\min}$.`, 'Δ': 'Operador laplaciano.', C, D: R`$D^2u$ es la matriz de segundas derivadas.`, e: 'Error, o arista del triángulo.', 'η': 'Indicador de error del elemento.', s: 'Función singular.', ...ij },
     8: { t: 'Tiempo.', 'Δ': R`$\Delta t$ es el paso de tiempo.`, M: R`Matriz de masa, $M_{ij}=\int\varphi_j\varphi_i$.`, 'λ': R`Valor propio generalizado, $Kw=\lambda Mw$.`, 'θ': R`Parámetro del método, $0$ para Euler explícito, $1$ para implícito y $\tfrac12$ para Crank–Nicolson.`, g: 'Factor de amplificación por paso.', z: R`$z=\lambda\Delta t$.`, y: 'Amplitud del modo en cada paso.', n: 'Índice del paso de tiempo.', m: 'Número de onda del modo de Fourier.', v, w: 'Vector propio del problema generalizado.', s: 'Coordenada de referencia.', T: 'Tiempo final, o factor temporal en la separación de variables.', C, L, H, V, ...ij },
-    9: { 'ε': 'Coeficiente de difusión.', b: 'Velocidad de advección.', P: R`Número de Péclet de la malla, $\mathrm{Pe}=bh/(2\varepsilon)$.`, J: R`Matriz jacobiana, $J_{ij}=\partial R_i/\partial U_j$.`, R: 'Residuo.', 'δ': 'Corrección de la iteración de Newton.', 'τ': 'Parámetro de estabilización de SUPG.', v, a, 'ℓ': l, V, H, L, M, 'α': al, C, r: 'Razón de la recurrencia discreta.', n: 'Número de elementos, o índice de la iteración.', m: 'Índice de la iteración.', ...ij },
-    10: { 'σ': R`Función de activación $\sigma(z)=\max(z,0)$.`, 'θ': 'Vector de parámetros de la red.', w: 'Peso de la capa oculta.', b: 'Sesgo de la neurona.', c: 'Peso de la capa de salida.', 'η': 'Tasa de aprendizaje, el paso del descenso de gradiente.', 'κ': 'Número de condición.', 'μ': 'Valor propio de la matriz.', L: 'Función de pérdida.', v, a, 'ℓ': l, 'β': beta, N: 'Número de puntos de cuadratura.', T: tr, m: 'Índice de la iteración.', E, t: R`Valor de la activación, $\tanh(w_jx+b_j)$.`, d: 'Dimensión del dominio.', ...ij }
+    9: { 'ω': 'Frecuencia en la ecuación de Helmholtz.', 'ε': 'Coeficiente de difusión.', b: 'Velocidad de advección.', P: R`Número de Péclet de la malla, $\mathrm{Pe}=bh/(2\varepsilon)$.`, J: R`Matriz jacobiana, $J_{ij}=\partial R_i/\partial U_j$.`, R: 'Residuo.', 'δ': 'Corrección de la iteración de Newton.', 'τ': 'Parámetro de estabilización de SUPG.', v, a, 'ℓ': l, V, H, L, M, 'α': al, C, r: 'Razón de la recurrencia discreta.', n: 'Número de elementos, o índice de la iteración.', m: 'Índice de la iteración.', ...ij },
+    10: { A: R`Variación total, $A(u)=\int_0^1|u'|\,dx$.`, 'Φ': 'Variación acumulada desde el origen.', 'σ': R`Función de activación $\sigma(z)=\max(z,0)$.`, 'θ': 'Vector de parámetros de la red.', w: 'Peso de la capa oculta.', b: 'Sesgo de la neurona.', c: 'Peso de la capa de salida.', 'η': 'Tasa de aprendizaje, el paso del descenso de gradiente.', 'κ': 'Número de condición.', 'μ': 'Valor propio de la matriz.', L: 'Función de pérdida.', v, a, 'ℓ': l, 'β': beta, N: 'Número de puntos de cuadratura.', T: tr, m: 'Índice de la iteración.', E, t: R`Valor de la activación, $\tanh(w_jx+b_j)$.`, d: 'Dimensión del dominio.', ...ij }
   };
   const der = {
     '1a': { a: 'Extremo izquierdo del subintervalo.', b: 'Extremo derecho del subintervalo.' }, '1e': { w: 'Diferencia de dos soluciones.' }, '2c': { q: 'Flujo prescrito en el extremo.' }, '2e': { t: 'Parámetro real de la perturbación.', v: 'Dirección de la perturbación.' }, '2g': { g: 'Candidata a derivada débil.' }, '3d': { w: R`Función de $V_h$ con valores nodales $U_i$.` },
     '4a': { a: null }, '4c': { w: 'Peso de cuadratura.', c: 'Abscisa de cuadratura.', g: 'Integrando.', t: R`Variable en $[-1,1]$.` }, '4d': { a: 'Índice local del nodo.', b: 'Índice local del nodo.', K: 'Matriz global. Con superíndice es la matriz local del elemento.' }, '4f': { C: 'Constante de normalización.', K: 'Matriz local del elemento.' },
-    '5b': { a: 'Extremo izquierdo del elemento.', b: 'Extremo derecho del elemento.', t: 'Variable auxiliar en el elemento.', e: R`Error de interpolación, $e=u-I_hu$.`, g: R`Función auxiliar con ceros en $a$, $b$ y $x$.` }, '5c': { a: 'Extremo izquierdo del elemento.', b: 'Extremo derecho del elemento.', s: 'Variable de integración.', e: R`Error de interpolación, $e=u-I_hu$.` }, '5e': { A: R`Operador de Riesz de la forma bilineal, $(Aw,v)=a(w,v)$.`, T: 'Aplicación cuyo punto fijo es la solución.', d: 'Diferencia de dos argumentos.', b: R`Representante de Riesz de $\ell$.` },
+    '5b': { a: 'Extremo izquierdo del elemento.', b: 'Extremo derecho del elemento.', t: 'Variable auxiliar en el elemento.', e: R`Error de interpolación, $e=u-I_hu$.`, g: R`Función auxiliar con ceros en $a$, $b$ y $x$.` }, '5c': { w: 'Error trasladado al elemento de referencia.', s: R`Coordenada de referencia, $s\in[0,1]$.`, t: 'Variable de integración.', 'η': R`Error de interpolación, $\eta=u-I_hu$.`, 'ξ': R`Punto en que se anula $w'$.`, h: R`$h_e$ es el largo del elemento.` }, '5f': { r: R`Residuo, $r_w(v)=a(w,v)-\ell(v)$.`, w: 'Función cualquiera del espacio, por ejemplo una aproximación.' }, '5e': { A: R`Operador de Riesz de la forma bilineal, $(Aw,v)=a(w,v)$.`, T: 'Aplicación cuyo punto fijo es la solución.', d: 'Diferencia de dos argumentos.', b: R`Representante de Riesz de $\ell$.` },
     '6b': { 'α': 'Coeficiente de la función afín.', 'β': 'Coeficiente de la función afín.', 'γ': 'Coeficiente de la función afín.', c: 'Factor de proporcionalidad.' }, '6d': { u: R`Función en el elemento físico. $\hat u$ es la misma función en coordenadas de referencia.` }, '6f': { a: R`Largo del lado $P_1P_3$.`, b: R`Largo del lado $P_2P_3$.`, h: 'Altura del triángulo.' },
     '7b': { a: 'Exponente radial.', b: 'Frecuencia angular.' }, '7d': { w: 'Vector propio.', j: 'Índice del modo.' }, '8a': { T: 'Factor temporal.' }, '8g': { T: 'Tiempo final.', O: 'Notación de orden asintótico.' },
-    '9a': { w: R`$w=u'$.`, A: 'Constante de integración.', B: 'Constante de integración.', C: 'Constante de integración.' }, '9e': { e: R`Error de la iteración, $e_n=U_n-U^*$.` }, '9f': { V: 'Vector arbitrario no nulo.', T: tr }, '10b': { I: 'Matriz identidad.', e: 'Error de la iteración.', K: 'Matriz de rigidez.' }, '10d': { t: 'Parámetro real de la perturbación.' }, '10e': { X: 'Punto aleatorio con distribución uniforme.', q: 'Índice del punto.', E: 'Esperanza.', I: R`Integral exacta. $I_N$ es su estimador.`, 'σ': 'Desviación estándar del integrando.', g: 'Integrando.' }, '10f': { L: 'Largo de la arista.', s: 'Longitud de arco normalizada.' }
+    '9a': { w: R`$w=u'$.`, A: 'Constante de integración.', B: 'Constante de integración.', C: 'Constante de integración.' }, '9e': { e: R`Error de la iteración, $e_n=U_n-U^*$.` }, '9f': { V: 'Vector arbitrario no nulo.', T: tr }, '10b': { I: 'Matriz identidad.', e: 'Error de la iteración.', K: 'Matriz de rigidez.' }, '10d': { t: 'Parámetro real de la perturbación.' }, '10e': { X: 'Punto aleatorio con distribución uniforme.', q: 'Índice del punto.', E: 'Esperanza.', I: R`Integral exacta. $I_N$ es su estimador.`, 'σ': 'Desviación estándar del integrando.', g: 'Integrando.' }, '10g': { A: R`Variación total, $A=\int_0^1|u'|\,dx$.`, 'Φ': 'Variación acumulada desde el origen.', n: 'Número de tramos.', i: 'Índice del tramo.' }, '10f': { L: 'Largo de la arista.', s: 'Longitud de arco normalizada.' }
   };
   let cj = null; const cierra = () => { if (cj) { cj.remove(); cj = null; } };
   function busca(c, n, d) { for (const t of [d && der[d], dia[n], base]) if (t && c in t) return t[c]; return null; }
