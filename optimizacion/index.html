@@ -172,6 +172,11 @@ h1,h2,h3,h4,button,.boton,.barra,.est,.segm,.meta,.mandos,.lect,.graf,.rot b,.ns
 
 .tabl .apre{font-size:13.5px}.tabl .apre :is(td,th){min-width:38px}.graf .nom,.graf .e1,.graf .e3{paint-order:stroke;stroke:var(--fondo);stroke-width:3.5px;stroke-linejoin:round}
 .tabl .moch :is(td,thead th){min-width:33px}.tabl .moch small{font-size:12px}
+
+/* Programas dentro de la teoría */
+.progr{margin:1.2em 0 1.4em}.progr figcaption{font-size:15.5px;line-height:1.5;color:var(--suave);margin:0 0 7px}
+.progr pre{background:light-dark(#f4f5f9,#14172b);border:1px solid var(--linea);border-radius:9px;padding:13px 15px;margin:0;overflow-x:auto;white-space:pre;tab-size:4;font:14px/1.55 var(--mono);color:var(--tinta)}
+@media (max-width:560px){.progr pre{font-size:12.5px;padding:12px}}
 </style>
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#0b0e20" media="(prefers-color-scheme:dark)">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icono-192.png"><link rel="apple-touch-icon" href="icono-180.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Optimización">
@@ -5763,6 +5768,423 @@ lo que contradice $\varphi_t\le M$ en la semirrecta.
       crit: [[1.5, 'Convexidad, cerradura y existencia de la semirrecta'], [2.5, 'Crecimiento lineal de $f$ y cota afín de $-g_i$'], [1, 'Existencia del camino central'], [1, 'Ejemplo']] }
   ] }
 });</script>
+<script>// Ampliaciones de la teoría y de los ejercicios. Se suman a las semanas ya definidas sin alterar lo anterior
+TI.agrega = (n, tras, t) => { const p = TI.teo[n].split(/^(?=# )/m), i = p.findIndex(s => s.startsWith(`# ${tras}\n`)); if (i < 0) throw Error(`No existe la sección ${tras}`); p.splice(i + 1, 0, t.trim() + '\n\n'); p[i] = p[i].trimEnd() + '\n\n'; TI.teo[n] = p.join(''); };
+TI.amplia = (n, d) => { const s = TI.sem[n]; for (const k of ['tarjetas', 'vf', 'guia', 'deriv', 'explica']) if (d[k]) s[k].push(...d[k]); if (d.cambia) Object.assign(s.guia, d.cambia); if (d.min) s.min = d.min; };
+TI.agrega(1, 'Costos lineales por partes y valores absolutos', R`
+# Cómo se formula un modelo
+Hasta aquí los problemas venían escritos con símbolos. El programa del curso pide además *formularlos*, es decir, convertir una situación descrita en palabras en un problema de optimización. Conviene escribir siempre las mismas seis partes y en el mismo orden.
+1. *Conjuntos e índices.* Son los objetos sobre los que se decide, como los productos $i\in I$ o los períodos $t\in T$.
+2. *Parámetros.* Son los datos conocidos, cada uno con un símbolo y una unidad.
+3. *Variables de decisión.* Son las cantidades que se pueden elegir. Se define cada una con una frase que diga qué mide y en qué unidad.
+4. *Función objetivo.* Es la cantidad que se minimiza o se maximiza, escrita con las variables.
+5. *Restricciones.* Cada condición del enunciado es una familia de restricciones, y se indica para qué índices se impone.
+6. *Naturaleza de las variables.* Se declara si son no negativas, libres, enteras o binarias.
+Un modelo está bien escrito si otra persona puede programarlo sin leer el enunciado.
+
+:::ej[plan] Producción e inventario
+Una empresa debe entregar $d_t$ unidades al final de cada mes $t=1,\dots,T$. Cada mes puede producir hasta $K$ unidades en turno normal, a costo unitario $c$, y hasta $E$ en horas extra, a costo $e>c$. Guardar una unidad de un mes al siguiente cuesta $h$, y la bodega comienza vacía.
+Las variables son las unidades $x_t$ producidas en turno normal, las unidades $y_t$ producidas en horas extra y las unidades $s_t$ que quedan guardadas al terminar el mes $t$. Con $s_0=0$, el modelo es
+$$ \begin{aligned}\min\ &\sum_{t=1}^T(c\,x_t+e\,y_t+h\,s_t)\\\text{s.a. }&s_{t-1}+x_t+y_t=d_t+s_t&&\forall t,\\&x_t\le K,\ \ y_t\le E&&\forall t,\\&x_t,\,y_t,\,s_t\ge0&&\forall t.\end{aligned} $$ {plan}
+La primera familia es el *balance de inventario*, que dice que lo guardado más lo producido es igual a lo entregado más lo que se vuelve a guardar.
+Sean $d=(30,60,75,40)$, $K=50$, $E=20$, $c=20$, $e=28$ y $h=3$. Conviene producir $50$ unidades en turno normal en cada uno de los tres primeros meses y $40$ en el cuarto, guardar $20$ y $10$ unidades al final de los dos primeros, y producir $15$ unidades en horas extra en el tercero. El costo es $4310$.
+:::
+
+Las familias de restricciones que aparecen una y otra vez son pocas, y reconocerlas en el enunciado es la mitad del trabajo.
+- *Capacidad.* El uso de un recurso no supera lo disponible, $\sum_ia_{ri}x_i\le b_r$.
+- *Demanda.* Lo que recibe cada cliente es al menos lo que pide, $\sum_ix_{ij}\ge d_j$.
+- *Balance.* Lo que entra a un período o a un lugar es igual a lo que sale, como en @eq:plan y en las redes de la semana 8.
+- *Mezcla.* Que un ingrediente sea al menos el $30\,\%$ del total no es lineal si se escribe con un cociente, pero equivale a $x_1\ge0{,}3\sum_ix_i$, que sí lo es.
+- *Lógica.* Las condiciones que dependen de una decisión previa requieren variables binarias y se estudian en la semana 10.
+
+:::obs[errmodelo] Errores frecuentes al formular
+- Declarar como variable algo que es un dato, o como dato algo que se decide.
+- Multiplicar dos variables sin advertir que el modelo deja de ser lineal.
+- Omitir el primer o el último período de un balance, o el conjunto de índices de una familia.
+- Usar desigualdades estrictas, con las que el óptimo puede no alcanzarse.
+- Sumar cantidades con unidades distintas.
+Un buen control consiste en construir a mano un plan razonable, comprobar que cumple todas las restricciones y calcular su costo con la función objetivo. Si no resulta lo esperado, el modelo tiene un error.
+:::
+
+:::chk
+Una aleación mezcla $x_1$, $x_2$ y $x_3$ toneladas de tres metales, y el primero debe ser a lo más la cuarta parte del total. ¿Qué restricción lo expresa en un modelo lineal?
+* $3x_1\le x_2+x_3$
+- $x_1\le\tfrac14$
+- $\dfrac{x_1}{x_1+x_2+x_3}\le\tfrac14$
+> Al multiplicar la tercera por el total, que es positivo, se obtiene $4x_1\le x_1+x_2+x_3$, que es la primera. Ambas dicen lo mismo, pero sólo la primera es lineal.
+:::
+
+# Resolver un modelo con un programa
+El programa del curso incluye tareas con programas de optimización. *Gurobi* es uno de los más usados. El paquete $\texttt{gurobipy}$ de Python se instala con $\texttt{pip install gurobipy}$ e incluye una licencia limitada a $2000$ variables y $2000$ restricciones, que alcanza para todos los ejemplos de este taller, y los estudiantes pueden pedir sin costo la licencia académica completa. El siguiente programa resuelve el modelo @eq:plan. Se ejecuta en el computador y no en esta página.
+
+:::cod Producción e inventario con gurobipy
+import gurobipy as gp
+from gurobipy import GRB
+
+d = [30, 60, 75, 40]
+K = 50
+E = 20
+c = 20
+e = 28
+h = 3
+T = len(d)
+
+m = gp.Model()
+m.Params.OutputFlag = 0
+x = []
+y = []
+s = []
+for t in range(T):
+    x.append(m.addVar(ub=K))
+    y.append(m.addVar(ub=E))
+    s.append(m.addVar())
+
+balance = []
+for t in range(T):
+    if t == 0:
+        previo = 0
+    else:
+        previo = s[t - 1]
+    r = m.addConstr(previo + x[t] + y[t] == d[t] + s[t])
+    balance.append(r)
+
+costo = 0
+for t in range(T):
+    costo = costo + c * x[t] + e * y[t] + h * s[t]
+m.setObjective(costo, GRB.MINIMIZE)
+m.optimize()
+
+if m.Status == GRB.OPTIMAL:
+    print('costo', m.ObjVal)
+    for t in range(T):
+        print(t + 1, x[t].X, y[t].X, s[t].X, balance[t].Pi)
+:::
+Las variables son no negativas mientras no se indique otra cosa. La salida es la siguiente, donde cada fila contiene el mes, la producción normal, la producción en horas extra, el inventario y el multiplicador del balance.
+:::cod Salida
+costo 4310.0
+1 50.0 0.0 20.0 22.0
+2 50.0 0.0 10.0 25.0
+3 50.0 15.0 0.0 28.0
+4 40.0 0.0 0.0 20.0
+:::
+La última columna indica cuánto aumenta el costo si ese mes se pide una unidad más, que es el precio sombra de la semana 6. En el tercer mes vale $28$, porque esa unidad se fabricaría en horas extra. En el segundo vale $25=28-3$, porque la unidad adicional reemplaza a una que se iba a guardar, y esa se fabrica después en horas extra y ahorra un mes de bodega.
+
+Tres costumbres evitan la mayoría de los problemas en una tarea.
+- *Separar los datos del modelo.* Así el mismo programa resuelve un caso pequeño, cuya respuesta se conoce, y el caso real.
+- *Revisar el estado antes de leer la solución.* El programa informa si el problema resultó óptimo, infactible o no acotado, que son las situaciones de la primera sección. Si es infactible se quitan familias de restricciones hasta encontrar las que se contradicen, y si no es acotado suele faltar una restricción o haber un signo cambiado en el costo.
+- *Comprobar la solución con los datos originales.* El programa acepta violaciones de orden $10^{-6}$, por lo que se compara con esa tolerancia y no con una igualdad exacta.
+
+:::obs[scipylp] Una alternativa libre
+La función $\texttt{linprog}$ de SciPy resuelve $\min c^\top x$ sujeto a $A_{ub}x\le b_{ub}$, $A_{eq}x=b_{eq}$, y recibe las matrices completas. Es cómoda cuando el problema ya está en forma matricial, y las restricciones $\ge$ se deben multiplicar por $-1$. El programa menciona además AMPL, un lenguaje en que el modelo se escribe casi igual que en el papel, con sus conjuntos, parámetros y variables.
+:::
+`);
+TI.amplia(1, {
+  min: { teoria: 185, derivar: 45, practicar: 60 },
+  tarjetas: [
+    ['¿Cuáles son las seis partes de un modelo bien escrito?', 'Conjuntos e índices, parámetros, variables de decisión, función objetivo, restricciones con sus índices, y naturaleza de las variables.'],
+    ['Escriba el balance de inventario de un período.', R`$s_{t-1}+x_t=d_t+s_t$, es decir, lo guardado más lo producido es igual a lo entregado más lo que se guarda.`],
+    ['¿Cómo se escribe de manera lineal que un ingrediente sea al menos una fracción del total?', R`Se multiplica por el total. Para una fracción $\alpha$ queda $x_1\ge\alpha\sum_ix_i$, que equivale a $(1-\alpha)x_1\ge\alpha\sum_{i\ne1}x_i$.`]],
+  vf: [[true, R`En el modelo de producción e inventario con $h>0$ y sin horas extra, ningún óptimo deja inventario al final del último período.`, R`Si $s_T>0$ se reduce la última producción positiva en una cantidad pequeña, y con ella los inventarios que siguen, que son todos positivos. El costo disminuye.`]],
+  guia: [
+    { niv: 'b', t: R`Un criadero prepara $1000$ kg de alimento con maíz, que tiene $8\,\%$ de proteína y cuesta $200$ pesos por kilo, y soya, que tiene $44\,\%$ y cuesta $500$ pesos. La mezcla debe tener al menos $20\,\%$ de proteína y a lo más $75\,\%$ de maíz. Formule el problema indicando sus seis partes y resuélvalo.`, pistas: [R`Las variables son los kilos de cada ingrediente. Con el total fijo queda una sola variable libre.`], sol: R`*Conjuntos.* Ingredientes $i\in\{1,2\}$, maíz y soya. *Parámetros.* Costo $c=(200,500)$ en pesos por kilo, contenido de proteína $q=(0{,}08;\,0{,}44)$ y total $M=1000$ kg. *Variables.* $x_i$, kilos del ingrediente $i$. El modelo es
+$$ \min\ \sum_ic_ix_i\quad\text{s.a.}\quad\sum_ix_i=M,\ \ \sum_iq_ix_i\ge0{,}2M,\ \ x_1\le0{,}75M,\ \ x\ge0. $$
+Con $x_1=1000-x_2$ la proteína exige $80+0{,}36x_2\ge200$, es decir, $x_2\ge\tfrac{1000}3$, y el límite de maíz exige $x_2\ge250$. El costo $200\,000+300x_2$ crece con $x_2$, luego $x_2=\tfrac{1000}3$, $x_1=\tfrac{2000}3$ y el costo es $300\,000$ pesos.` },
+    { niv: 'm', t: R`Una empresa produce los artículos $i\in I$ durante los períodos $t=1,\dots,T$ en una sola máquina, que dispone de $H_t$ horas en el período $t$. Cada unidad de $i$ usa $a_i$ horas y cuesta $c_i$. La demanda es $d_{it}$ y se puede entregar con atraso. Guardar una unidad de $i$ cuesta $h_i$ por período y cada período de atraso cuesta $p_i$ por unidad. Al final todo debe quedar entregado.
+1. Formule el problema como un problema lineal.
+2. Pruebe que en todo óptimo no hay a la vez inventario y atraso de un mismo artículo, si $h_i+p_i>0$.`, pistas: [R`Permita que el inventario neto sea negativo y sepárelo en parte positiva y parte negativa.`], sol: R`*Parte 1.* Sean $x_{it}$ las unidades producidas, $s_{it}$ las guardadas y $u_{it}$ las atrasadas al final de $t$. El inventario neto es $s_{it}-u_{it}$, y
+$$ \begin{aligned}\min\ &\sum_{i,t}(c_ix_{it}+h_is_{it}+p_iu_{it})\\\text{s.a. }&s_{i,t-1}-u_{i,t-1}+x_{it}=d_{it}+s_{it}-u_{it}&&\forall i,t,\\&\textstyle\sum_ia_ix_{it}\le H_t&&\forall t,\\&s_{i0}=u_{i0}=u_{iT}=0,\ \ x,s,u\ge0.\end{aligned} $$
+*Parte 2.* Si $s_{it}>0$ y $u_{it}>0$, al restar $\varepsilon=\min\{s_{it},u_{it}\}$ a ambos la diferencia no cambia, todas las restricciones se conservan y el costo baja en $(h_i+p_i)\varepsilon>0$. Es la misma razón por la que $x_j^+$ y $x_j^-$ no son ambos positivos en un óptimo con costo positivo.` },
+    { niv: 'p', t: R`*Dos objetivos.* Se deben asignar $n$ sectores a $m$ centros de salud. Atender al sector $i$ desde el centro $j$ cuesta $c_{ij}$ y demora $\tau_{ij}$. El sector $i$ tiene $w_i$ habitantes, el centro $j$ atiende a lo más a $K_j$, y un sector se puede repartir entre varios centros. Se quiere que el tiempo promedio de los habitantes de cada sector sea lo menor posible en el peor sector y, entre las soluciones que lo logran, la de menor costo.
+1. Formule los dos problemas lineales que se deben resolver.
+2. ¿Qué se obtiene si en el segundo se permite que el tiempo del peor sector aumente en $\delta$, y se varía $\delta\ge0$?`, pistas: [R`El primer objetivo es el máximo de un número finito de funciones lineales.`], sol: R`*Parte 1.* Sea $x_{ij}$ la fracción del sector $i$ que se atiende en $j$. El conjunto común es $X=\{x\ge0:\sum_jx_{ij}=1,\ \sum_iw_ix_{ij}\le K_j\}$. El primer problema es
+$$ z^*=\min\ z\quad\text{s.a.}\quad\sum_j\tau_{ij}x_{ij}\le z\ \ \forall i,\quad x\in X, $$
+y el segundo, con $z^*$ ya calculado, es
+$$ \min\ \sum_{i,j}c_{ij}w_ix_{ij}\quad\text{s.a.}\quad\sum_j\tau_{ij}x_{ij}\le z^*\ \ \forall i,\quad x\in X. $$
+Se dice que los objetivos se optimizan en orden *lexicográfico*.
+*Parte 2.* Con $z^*+\delta$ en el lado derecho se obtiene el menor costo posible para cada nivel de servicio. Es una función convexa y no creciente de $\delta$, porque es el valor de un problema lineal en función de su lado derecho, lo que se demuestra en la semana 7. Su gráfico muestra cuánto cuesta mejorar el servicio, y quien decide elige un punto de esa curva. La alternativa de minimizar una suma ponderada de ambos objetivos recorre la misma curva.` }],
+  explica: [{ id: 'e1m', c: 'Explique cómo pasar de un enunciado en palabras a un modelo, y cómo comprobar que quedó bien escrito antes de resolverlo.', r: ['Se definen conjuntos, parámetros, variables con su unidad, objetivo, restricciones con sus índices y naturaleza', 'Cada condición del enunciado corresponde a una familia de restricciones', 'Se prueba con un plan calculado a mano y con un caso pequeño de respuesta conocida'], m: 'Primero se identifican los objetos sobre los que se decide y los datos, y se les asignan índices y símbolos. Después se definen las variables con una frase y una unidad, porque de esa elección depende que las condiciones resulten lineales. El objetivo y las restricciones se escriben traduciendo una por una las condiciones del enunciado e indicando para qué índices valen, y al final se declara la naturaleza de las variables. Para comprobarlo se revisa que ambos lados de cada restricción tengan la misma unidad, se construye a mano un plan razonable y se verifica que cumple todo y que su costo es el esperado. Por último se resuelve un caso pequeño cuya respuesta se puede anticipar.' }]
+});
+
+TI.agrega(7, 'Cambios que conservan la base', R`
+# Leer la salida de un programa
+Un programa de optimización entrega, junto con la solución, todo el análisis anterior. Conviene saber qué es cada número. Se toma el problema de la semana 3, $\min-3x_1-2x_2$ sujeto a $x_1+x_2\le4$, $2x_1+x_2\le6$, $x_2\le3$, $x\ge0$.
+
+:::cod Sensibilidad con gurobipy
+import gurobipy as gp
+
+c = [-3, -2]
+A = [[1, 1], [2, 1], [0, 1]]
+b = [4, 6, 3]
+
+m = gp.Model()
+m.Params.OutputFlag = 0
+x = []
+for j in range(2):
+    x.append(m.addVar(obj=c[j]))
+R = []
+for i in range(3):
+    fila = 0
+    for j in range(2):
+        fila = fila + A[i][j] * x[j]
+    R.append(m.addConstr(fila <= b[i]))
+m.optimize()
+
+print('costo', m.ObjVal)
+for j in range(2):
+    print(x[j].X, x[j].RC, x[j].SAObjLow, x[j].SAObjUp)
+for i in range(3):
+    print(R[i].Slack, R[i].Pi, R[i].SARHSLow, R[i].SARHSUp)
+:::
+:::cod Salida
+costo -10.0
+2.0 0.0 -4.0 -2.0
+2.0 0.0 -3.0 -1.5
+0.0 -1.0 3.0 4.5
+0.0 -1.0 5.0 8.0
+1.0 0.0 2.0 inf
+:::
+Las dos primeras filas describen las variables, con su valor, su costo reducido ($\texttt{RC}$) y los extremos del intervalo en que puede variar su costo sin que cambie la base. Las tres últimas describen las restricciones, con su holgura, su multiplicador $p_i$ ($\texttt{Pi}$) y los extremos del intervalo en que puede variar $b_i$. Los rangos son los de @eq:rangob y @eq:rangoc. Por ejemplo $3\le b_1\le4{,}5$, y dentro de ese intervalo cada unidad adicional de $b_1$ disminuye el costo en $1$.
+
+Hay que tener presentes tres cosas al interpretarlos.
+- El signo de $p_i$ sigue la convención de este curso, en que $p_i$ es la derivada del costo óptimo respecto de $b_i$. En un problema de minimización es no positivo en una restricción $\le$ y no negativo en una $\ge$. En uno de maximización ocurre lo contrario.
+- Una cota como $x_j\le u_j$ no aparece entre las restricciones, y su multiplicador se lee en el costo reducido de $x_j$.
+- Los rangos valen para *un* cambio a la vez y para la base final. Si la solución es degenerada hay otras bases posibles, y otro programa puede informar rangos y multiplicadores distintos.
+
+Para cambios simultáneos hay una regla que sólo usa los números de la salida.
+
+:::prop[cien] Regla del cien por ciento
+Sea $\delta_i>0$ lo máximo que puede variar $b_i$, en el sentido del cambio $\Delta_i$, sin que la base deje de ser óptima cuando los demás datos quedan fijos. Si los cambios simultáneos $\Delta_1,\dots,\Delta_m$ cumplen
+$$ \sum_{i=1}^m\frac{|\Delta_i|}{\delta_i}\le1, $$ {cien}
+la base sigue siendo óptima y el costo cambia en $p^\top\Delta$. La misma regla vale para cambios simultáneos en los costos $c_j$.
+:::
+:::dem
+Los costos reducidos no dependen de $b$, de modo que la base es óptima para $b+\Delta$ si y sólo si $\Delta$ pertenece a $D=\{\Delta:B^{-1}(b+\Delta)\ge0\}$, que es un poliedro y por lo tanto es convexo. Contiene al $0$ y a los puntos $v^i=\pm\delta_ie_i$, con el signo de $\Delta_i$. Si algún $\delta_i$ es infinito se reemplaza por un número grande y se pasa al límite, porque $D$ es cerrado. Con $r_i=|\Delta_i|/\delta_i$ se tiene
+$$ \Delta=\sum_ir_iv^i+\Big(1-\sum_ir_i\Big)0, $$
+que es una combinación convexa de puntos de $D$. El costo es $p^\top(b+\Delta)$. Para los costos se usa el mismo argumento con el conjunto convexo de los $\Delta c$ que conservan $\bar c\ge0$.
+:::
+En el ejemplo, si $b_1$ sube en $0{,}25$ y $b_2$ en $1$, la suma es $\tfrac{0{,}25}{0{,}5}+\tfrac12=1$. La base se conserva y el costo baja en $1{,}25$. La condición es suficiente pero no necesaria, y si no se cumple hay que revisar $B^{-1}(b+\Delta)\ge0$.
+
+:::chk
+En un problema de minimización, la salida indica para una restricción $\le$ holgura $0$, multiplicador $-4$ y rango $[80,130]$, con $b_i=100$. ¿Qué se puede afirmar si $b_i$ pasa a $140$?
+* El costo baja a lo más en $160$
+- El costo baja exactamente en $160$
+- El costo no cambia
+> El valor $140$ está fuera del rango y el multiplicador no permite calcular el nuevo costo. Como $F$ es convexa, $F(140)\ge F(100)-4\cdot40$, de modo que la disminución no supera $160$.
+:::
+`);
+TI.amplia(7, {
+  min: { teoria: 165, derivar: 55, practicar: 70 },
+  tarjetas: [
+    ['¿Qué informa un programa como multiplicador y costo reducido, y qué significan?', R`El multiplicador $p_i$ es la derivada del costo óptimo respecto de $b_i$. El costo reducido $\bar c_j$ es lo que aumenta el costo por unidad de una variable no básica, y para una variable en su cota superior es el multiplicador de esa cota.`],
+    ['Enuncie la regla del cien por ciento.', R`Si cada cambio $\Delta_i$ usa una fracción $r_i=|\Delta_i|/\delta_i$ de su variación permitida y $\sum_ir_i\le1$, la base sigue siendo óptima con todos los cambios a la vez.`]],
+  vf: [[false, 'Si dos lados derechos cambian y cada uno se mantiene dentro de su rango individual, la base sigue siendo óptima.', R`Los rangos valen para un cambio a la vez. La base se conserva con seguridad si las fracciones usadas suman a lo más $1$.`]],
+  guia: [{ niv: 'm', t: R`En el modelo de producción e inventario de la semana 1, un programa entrega para los balances de los cuatro meses los multiplicadores $22$, $25$, $28$ y $20$, y para la demanda del tercer mes, que es $75$, el rango $[60,80]$. El costo óptimo es $4310$.
+1. ¿Cuánto cuesta el plan si la demanda del tercer mes sube a $78$?
+2. ¿Qué se puede decir si sube a $82$?
+3. ¿Cuánto convendría pagar por una unidad adicional de capacidad normal en el primer mes, y cómo aparece ese número en la salida?`, pistas: [R`La producción normal del primer mes está en su cota superior. Compare lo que cuesta producirla ahí con lo que vale al final del mes.`], sol: R`*Parte 1.* El valor está en el rango, luego el costo es $4310+3\cdot28=4394$.
+*Parte 2.* Está fuera del rango. Por la convexidad de $F$ el costo es al menos $4310+7\cdot28=4506$. El valor exacto se obtiene al resolver de nuevo y es $4512$. Las horas extra del tercer mes alcanzan para $80$ unidades en total, y las dos restantes se fabrican en horas extra en el segundo mes y se guardan, a $31$ cada una.
+*Parte 3.* Una unidad al final del primer mes vale $22$ y producirla en turno normal cuesta $20$. Una unidad más de capacidad ahorra $2$ y conviene pagar hasta esa cantidad. En la salida aparece como el costo reducido $20-22=-2$ de $x_1$, que está en su cota superior. Se comprueba directamente, porque producirla en enero y guardarla dos meses cuesta $26$ y evita una de $28$.` }],
+  deriv: [{ id: '7c', de: 'cien', t: 'La regla del cien por ciento', meta: R`Sea $B$ una base óptima que sigue siéndolo cuando $b_i$ cambia por sí solo en $\delta_i$, con $\delta_i>0$. Probar que si $\sum_i|\Delta_i|/\delta_i\le1$, la base sigue siendo óptima cuando $b$ cambia a $b+\Delta$.`, pasos: [
+    { m: R`\bar c^\top=c^\top-c_B^\top B^{-1}A\quad\text{no depende de }b`, p: 'La condición de optimalidad se conserva y sólo falta revisar la factibilidad.' },
+    { m: R`D=\{\Delta\in\mathbb R^m:B^{-1}(b+\Delta)\ge0\}`, p: 'La base es óptima para el nuevo lado derecho si y sólo si el cambio pertenece a este conjunto.', q: '¿Qué propiedad de este conjunto se usará?', o: ['Que es convexo, por ser un poliedro', 'Que es acotado', 'Que es un subespacio'] },
+    { m: R`0\in D,\qquad v^i=\operatorname{sgn}(\Delta_i)\,\delta_i\,e_i\in D`, p: R`Es la definición de $\delta_i$, que considera un cambio a la vez.` },
+    { m: R`r_i=\frac{|\Delta_i|}{\delta_i}\ge0,\qquad\sum_ir_i\le1`, p: 'Cada número es la fracción de la variación permitida que se usa.' },
+    { m: R`\Delta=\sum_ir_iv^i+\Big(1-\sum_ir_i\Big)0`, p: R`La componente $i$ del lado derecho es $r_i\operatorname{sgn}(\Delta_i)\delta_i=\Delta_i$.`, q: '¿Por qué esta combinación es convexa?', o: ['Porque los coeficientes son no negativos y suman uno', 'Porque los vectores son independientes', 'Porque la base no es degenerada'] },
+    { m: R`\Delta\in D`, p: 'Un conjunto convexo contiene las combinaciones convexas de sus puntos.' }], idea: 'El conjunto de cambios admisibles es convexo. Conocer cuánto se puede avanzar en cada eje entrega de inmediato todo el poliedro de vértices en esos puntos.' }]
+});
+
+TI.agrega(10, 'Un límite del método', R`
+# Un modelo entero resuelto con un programa
+:::ej[turnos] Dotación por turnos
+Un servicio necesita al menos $r_i$ personas el día $i$ de la semana. Cada persona trabaja cinco días seguidos y descansa dos. Se quiere contratar a la menor cantidad posible.
+La elección de las variables es lo importante. Si se cuenta cuántas personas trabajan cada día no se puede imponer que los días sean seguidos. Si $x_j$ es la cantidad de personas que *comienzan* su turno el día $j$, el día $i$ trabajan las que comenzaron ese día o en los cuatro anteriores, y el modelo es
+$$ \min\ \sum_{j=1}^7x_j\quad\text{s.a.}\quad\sum_{k=0}^4x_{i-k}\ge r_i\ \ \forall i,\quad x\ge0\ \text{entero}, $$ {turnos}
+con los subíndices calculados módulo $7$. Sea $r=(17,13,14,16,19,18,9)$, de lunes a domingo. La relajación vale $22\tfrac23$ y el óptimo entero es $23$, con $x=(5,6,0,9,0,3,0)$.
+La optimalidad se puede demostrar sin un programa. Los dos días libres de un turno son consecutivos, y entre lunes, miércoles, viernes y sábado no se puede dejar de cubrir ninguno, porque los descansos tendrían que estar entre martes, jueves y domingo, que no son consecutivos. Cada persona cubre entonces a lo más tres de esos cuatro días. Al sumar las cuatro restricciones se obtiene $3\sum_jx_j\ge17+14+19+18=68$ y, como la suma es entera, $\sum_jx_j\ge23$.
+:::
+
+El programa difiere de uno lineal sólo en la declaración de las variables.
+:::cod Dotación por turnos con gurobipy
+import gurobipy as gp
+from gurobipy import GRB
+
+r = [17, 13, 14, 16, 19, 18, 9]
+
+m = gp.Model()
+x = []
+for j in range(7):
+    x.append(m.addVar(vtype=GRB.INTEGER, obj=1))
+for i in range(7):
+    trabajan = 0
+    for k in range(5):
+        trabajan = trabajan + x[(i - k) % 7]
+    m.addConstr(trabajan >= r[i])
+m.optimize()
+
+for j in range(7):
+    print(j + 1, x[j].X)
+print(m.ObjVal, m.ObjBound, m.MIPGap)
+:::
+Mientras trabaja, Gurobi escribe un registro del árbol de ramificación. Estas son sus líneas principales, sin algunas columnas.
+:::cod Parte del registro
+Found heuristic solution: objective 35.0000000
+Root relaxation: objective 2.266667e+01, 6 iterations
+
+    Nodes    |      Objective Bounds
+ Expl Unexpl | Incumbent   BestBd    Gap
+     0     0  35.00000  22.66667  35.2%
+H    0     0  24.00000  22.66667  5.56%
+H    0     0  23.00000  22.66667  1.45%
+
+Best objective 2.3e+01, best bound 2.3e+01, gap 0.0%
+:::
+La columna $\texttt{Incumbent}$ es el valor $U$ de la mejor solución conocida, $\texttt{BestBd}$ es la menor cota de los subproblemas pendientes y $\texttt{Gap}$ es la brecha relativa $\tfrac{U-\text{cota}}U$. Una $\texttt{H}$ indica que la solución se encontró con una heurística y no al resolver un subproblema. Aquí la cota $22{,}67$ se redondea a $23$, porque los costos son enteros, y el método termina sin ramificar.
+
+:::obs[mipgap] Cuándo detenerse
+En un problema grande la brecha disminuye rápido al comienzo y después casi no se mueve. Con el parámetro $\texttt{MIPGap}$ se pide detener el método cuando la brecha es menor que un valor, que por omisión es $10^{-4}$, y con $\texttt{TimeLimit}$ se fija un tiempo máximo. En ambos casos la solución que se entrega es factible, y la cota dice cuánto podría mejorar en el peor caso. Al informar un resultado se deben indicar las dos cosas. Si la brecha no baja, lo que más ayuda es mejorar la formulación, con constantes $M$ pequeñas y restricciones desagregadas como en @eq:local.
+:::
+`);
+TI.amplia(10, {
+  min: { teoria: 165, derivar: 55, practicar: 70 },
+  tarjetas: [
+    ['¿Qué variables conviene usar en un problema de turnos de cinco días seguidos?', R`La cantidad de personas $x_j$ que comienzan su turno el día $j$. El día $i$ trabajan $\sum_{k=0}^4x_{i-k}$, con índices módulo $7$.`],
+    ['En el registro de un programa, ¿qué son la solución incumbente, la mejor cota y la brecha?', R`La incumbente $U$ es el valor de la mejor solución factible conocida, la mejor cota es la menor cota de los subproblemas pendientes, y la brecha es $\tfrac{U-\text{cota}}U$. Con brecha nula la solución es óptima.`]],
+  vf: [[true, R`Si un programa se detiene por tiempo con una brecha de $3\,\%$ en un problema de minimización, el costo de la solución entregada supera al óptimo en a lo más un $3\,\%$ de su propio valor.`, R`El óptimo es al menos la cota, y $U-z_{IP}\le U-\text{cota}=0{,}03\,U$.`]],
+  guia: [{ niv: 'p', t: R`*Corte de material.* Se dispone de rollos de $10$ metros y se necesitan $25$ piezas de $3$ metros y $20$ de $4$ metros. Se quiere usar la menor cantidad de rollos.
+1. Formule el problema con una variable por cada *patrón* de corte. Bastan los patrones a los que no se les puede agregar otra pieza.
+2. Resuelva la relajación mediante su dual, y encuentre un óptimo entero demostrando que lo es.
+3. Si hubiera miles de patrones, ¿cómo se puede encontrar uno que convenga agregar sin enumerarlos todos?`, pistas: [R`Los patrones son $(3,0)$, $(2,1)$ y $(0,2)$. El dual tiene dos variables y se resuelve gráficamente.`, R`Agregar un patrón es agregar una columna, y conviene si su costo reducido es negativo.`], sol: R`*Parte 1.* Un patrón corta $a_1$ piezas de $3$ metros y $a_2$ de $4$, con $3a_1+4a_2\le10$. Los maximales son $(3,0)$, $(2,1)$ y $(0,2)$. Si $x_1,x_2,x_3$ son los rollos cortados con cada uno, el modelo es
+$$ \min\ x_1+x_2+x_3\quad\text{s.a.}\quad3x_1+2x_2\ge25,\ \ x_2+2x_3\ge20,\ \ x\ge0\ \text{entero}. $$
+*Parte 2.* El dual es $\max25p_1+20p_2$ sujeto a $3p_1\le1$, $2p_1+p_2\le1$, $2p_2\le1$, $p\ge0$. Los vértices relevantes son $(\tfrac13,\tfrac13)$, con valor $15$, y $(\tfrac14,\tfrac12)$, con valor $16{,}25$. Por holgura complementaria $x_1=0$, $x_2=12{,}5$ y $x_3=3{,}75$. La relajación vale $16{,}25$ y el óptimo entero es al menos $17$. El plan $x=(1,12,4)$ usa $17$ rollos y produce $27$ y $20$ piezas, luego es óptimo.
+*Parte 3.* Se resuelve la relajación con unos pocos patrones y se obtienen los multiplicadores $p$. Un patrón nuevo $(a_1,a_2)$ tiene costo reducido $1-p_1a_1-p_2a_2$. El más conveniente resuelve $\max p_1a_1+p_2a_2$ sujeto a $3a_1+4a_2\le10$ con $a$ entero, que es un problema de la mochila y se resuelve con la programación dinámica de la semana 12. Si su valor es a lo más $1$ no conviene agregar ninguno y la relajación está resuelta. El procedimiento se llama *generación de columnas*.` }]
+});
+
+TI.agrega(15, 'Las condiciones de Karush, Kuhn y Tucker', R`
+# Los multiplicadores de Lagrange y el uso de KKT
+Si sólo hay igualdades, las condiciones KKT son el resultado que se conoce de Cálculo en varias variables.
+
+:::cor[lagrange] Multiplicadores de Lagrange
+Sea $x^*$ un mínimo o un máximo local de $f$ sujeto a $h_j(x)=0$, $j=1,\dots,p$, con $\nabla h_1(x^*),\dots,\nabla h_p(x^*)$ linealmente independientes. Existen números únicos $\nu_1,\dots,\nu_p$, de cualquier signo, con
+$$ \nabla f(x^*)+\sum_{j=1}^p\nu_j\nabla h_j(x^*)=0. $$ {lagcond}
+:::
+:::dem
+Para un mínimo es el @kkt sin desigualdades. Un máximo de $f$ es un mínimo de $-f$, y basta cambiar el signo de los multiplicadores.
+:::
+Las $n$ ecuaciones @eq:lagcond y las $p$ restricciones forman un sistema con $n+p$ incógnitas. La condición dice que $\nabla f(x^*)$ es normal al conjunto factible, es decir, que $f$ no varía a primer orden al moverse dentro de él. Con desigualdades se agrega la pregunta de cuáles son activas, y por eso hay que analizar casos.
+
+:::ej[casoskkt] Resolver con KKT caso por caso
+Sea $\min\ (x_1-4)^2+(x_2-4)^2$ sujeto a $x_1+2x_2\le6$ y $x_1\le2$. La estacionariedad es
+$$ 2(x_1-4)+\lambda_1+\lambda_2=0,\qquad2(x_2-4)+2\lambda_1=0. $$
+Por la holgura complementaria, cada restricción es activa o tiene multiplicador nulo, y hay cuatro casos.
+1. Ninguna activa. Con $\lambda=0$ resulta $x=(4,4)$, que no es factible.
+2. Sólo la primera. Con $\lambda_2=0$ resulta $x_1=4-\tfrac{\lambda_1}2$ y $x_2=4-\lambda_1$, y de $x_1+2x_2=6$ se obtiene $\lambda_1=\tfrac{12}5$ y $x_1=2{,}8$, que viola la segunda.
+3. Sólo la segunda. Con $\lambda_1=0$ resulta $x=(2,4)$, que viola la primera.
+4. Ambas activas. Entonces $x=(2,2)$, y las ecuaciones entregan $\lambda_1=2$ y $\lambda_2=2$, que son no negativos.
+Sólo el cuarto caso cumple todas las condiciones. El problema es convexo, luego $(2,2)$ es el mínimo global por el @kktconv. En un problema no convexo se debería verificar una condición de regularidad, reunir todos los puntos KKT y los puntos donde la regularidad falla, y comparar sus costos.
+:::
+
+:::ej[cartera] Un modelo no lineal, la cartera de mínima varianza
+Se invierte una fracción $x_i\ge0$ del capital en cada uno de $n$ activos, con retorno esperado $\mu_i$ y matriz de covarianzas $\Sigma\succ0$. Se busca el menor riesgo que asegure un retorno esperado de al menos $r$,
+$$ \min\ x^\top\Sigma x\quad\text{s.a.}\quad\mathbf 1^\top x=1,\ \ \mu^\top x\ge r,\ \ x\ge0. $$ {markowitz}
+Es un problema convexo con restricciones afines, y por lo tanto las condiciones KKT son necesarias y suficientes. Si ni el retorno ni los signos son activos, la estacionariedad $2\Sigma x+\nu\mathbf 1=0$ y la primera restricción entregan
+$$ x=\frac{\Sigma^{-1}\mathbf 1}{\mathbf 1^\top\Sigma^{-1}\mathbf 1}. $$
+Con $\mu=(5,8,12)$, en porcentaje, y $\Sigma$ de filas $(4,1,0)$, $(1,9,2)$ y $(0,2,16)$, esta cartera es aproximadamente $(0{,}65;\,0{,}21;\,0{,}15)$, con varianza $2{,}79$ y retorno $6{,}66$. Si se pide $r=8$, la cartera pasa a ser $(0{,}42;\,0{,}27;\,0{,}31)$, la varianza sube a $3{,}48$ y el multiplicador del retorno es $1{,}03$, que es lo que aumenta la varianza por cada punto adicional de retorno.
+:::
+`);
+TI.amplia(15, {
+  min: { teoria: 175, derivar: 55, practicar: 60 },
+  tarjetas: [
+    ['Enuncie la condición de los multiplicadores de Lagrange para restricciones de igualdad.', R`Si $x^*$ es un extremo local con $h_j(x^*)=0$ y los $\nabla h_j(x^*)$ son linealmente independientes, existen $\nu_j$ de cualquier signo con $\nabla f(x^*)+\sum_j\nu_j\nabla h_j(x^*)=0$.`],
+    ['¿Cómo se resuelve a mano un problema pequeño con KKT?', R`Se recorren los subconjuntos de restricciones que pueden ser activas. En cada caso se anulan los demás multiplicadores, se resuelve el sistema y se descarta si algún multiplicador de desigualdad es negativo o el punto no es factible.`]],
+  vf: [[false, 'El multiplicador de una restricción de igualdad debe ser no negativo.', 'La condición de signo proviene de las desigualdades. El de una igualdad es libre, y cambia de signo si la ecuación se escribe con los lados intercambiados.']],
+  guia: [
+    { niv: 'b', t: R`*Máxima entropía.* Encuentre la distribución $p_1,\dots,p_n>0$ que maximiza $-\sum_ip_i\log p_i$ sujeto a $\sum_ip_i=1$ y $\sum_ia_ip_i=m$, donde $\min_ia_i<m<\max_ia_i$. ¿Qué resulta si se elimina la segunda restricción?`, pistas: [R`Escriba el problema como la minimización de una función convexa y despeje $p_i$ en la estacionariedad.`], sol: R`Se minimiza $f(p)=\sum p_i\log p_i$, que es convexa, con restricciones afines. La estacionariedad es $\log p_i+1+\nu_1+\nu_2a_i=0$, de donde
+$$ p_i=\frac{e^{-\nu_2a_i}}{\sum_je^{-\nu_2a_j}}. $$
+El número $\nu_2$ queda determinado por la segunda restricción. La media $\sum a_ip_i$ es una función continua y estrictamente decreciente de $\nu_2$, que recorre el intervalo entre $\max a_i$ y $\min a_i$, y por eso hay un único valor que entrega $m$. Como el problema es convexo, la solución es global. Sin la segunda restricción $\nu_2=0$ y resulta la distribución uniforme.` },
+    { niv: 'm', t: R`*Ubicar un servicio.* Hay clientes en los puntos $a_1,\dots,a_n\in\mathbb R^2$ y se quiere ubicar un servicio de emergencia de modo que la distancia al cliente más lejano sea mínima.
+1. Formule un problema convexo diferenciable equivalente.
+2. Deduzca de KKT que la solución es combinación convexa de los clientes que están a distancia máxima.
+3. Resuélvalo para $(0,0)$, $(4,0)$ y $(0,3)$.`, pistas: [R`Use la forma epigráfica con las distancias al cuadrado.`], sol: R`*Parte 1.* Minimizar el máximo de las distancias equivale a minimizar el de sus cuadrados, y en forma epigráfica es
+$$ \min\ t\quad\text{s.a.}\quad\|x-a_i\|^2\le t\ \ (i=1,\dots,n). $$
+Es convexo y cumple Slater con $t$ grande.
+*Parte 2.* La estacionariedad en $t$ es $\sum_i\lambda_i=1$ y en $x$ es $\sum_i2\lambda_i(x-a_i)=0$. Entonces $x=\sum_i\lambda_ia_i$ con $\lambda\ge0$ de suma $1$, y por holgura complementaria sólo participan los clientes con $\|x-a_i\|^2=t$.
+*Parte 3.* Con sólo $(4,0)$ y $(0,3)$ activos resulta el punto medio $x=(2;\,1{,}5)$ y $t=6{,}25$, con $\lambda=\tfrac12$ para cada uno. El cliente $(0,0)$ también está a distancia $2{,}5$, luego el punto es factible y se cumple KKT con $\lambda=(0,\tfrac12,\tfrac12)$. La solución es única, porque si hubiera dos con el mismo $t$ su punto medio estaría a menor distancia de todos.` }]
+});
+
+TI.agrega(16, 'Newton con restricciones', R`
+# Resolver un problema no lineal con un programa
+Para problemas cuadráticos convexos Gurobi usa una versión del método de barrera de esta semana. Este programa resuelve la cartera @eq:markowitz de la semana anterior para varios retornos.
+:::cod Cartera de mínima varianza con gurobipy
+import gurobipy as gp
+from gurobipy import GRB
+
+mu = [5, 8, 12]
+S = [[4, 1, 0], [1, 9, 2], [0, 2, 16]]
+n = len(mu)
+
+for r in [6, 8, 11]:
+    m = gp.Model()
+    m.Params.OutputFlag = 0
+    x = []
+    for i in range(n):
+        x.append(m.addVar())
+    total = 0
+    retorno = 0
+    varianza = 0
+    for i in range(n):
+        total = total + x[i]
+        retorno = retorno + mu[i] * x[i]
+        for j in range(n):
+            varianza = varianza + S[i][j] * x[i] * x[j]
+    m.setObjective(varianza, GRB.MINIMIZE)
+    m.addConstr(total == 1)
+    meta = m.addConstr(retorno >= r)
+    m.optimize()
+    print(r, round(m.ObjVal, 3), round(meta.Pi, 3))
+    print([round(x[i].X, 3) for i in range(n)])
+:::
+:::cod Salida
+6 2.79 0.0
+[0.646, 0.205, 0.149]
+8 3.481 1.029
+[0.417, 0.271, 0.312]
+11 10.313 4.375
+[0.0, 0.25, 0.75]
+:::
+Con $r=6$ la restricción del retorno no es activa y su multiplicador es cero. Al aumentar $r$ el multiplicador crece, porque el valor óptimo es una función convexa de $r$, y con $r=11$ el primer activo sale de la cartera.
+
+Si el problema no es convexo, un programa de este tipo sólo garantiza un punto que cumple aproximadamente KKT, y cuál encuentra depende del punto inicial. El problema 5.29 de Boyd y Vandenberghe, que se resolvió a mano en la semana 15, tiene un mínimo global de valor $-5{,}37$ y otro local de valor $-1{,}59$.
+:::cod Un problema no convexo con SciPy
+from scipy.optimize import minimize
+
+def f(x):
+    y = -3 * x[0] ** 2 + x[1] ** 2 + 2 * x[2] ** 2
+    return y + 2 * (x[0] + x[1] + x[2])
+
+def h(x):
+    return x[0] ** 2 + x[1] ** 2 + x[2] ** 2 - 1
+
+esfera = [{'type': 'eq', 'fun': h}]
+for x0 in [[1, 0, 0], [-1, 0, 0]]:
+    r = minimize(f, x0, method='SLSQP', constraints=esfera)
+    print(x0, round(r.fun, 2), r.success)
+:::
+:::cod Salida
+[1, 0, 0] -1.59 True
+[-1, 0, 0] -5.37 True
+:::
+En ambos casos el programa informa éxito. Por eso, en un problema no convexo conviene partir de varios puntos, conservar el mejor resultado y decir con claridad que no se demostró que sea global.
+`);
+TI.amplia(16, {
+  min: { teoria: 165, derivar: 55, practicar: 70 },
+  tarjetas: [['Un programa informa que resolvió con éxito un problema no convexo. ¿Qué se puede asegurar?', 'Sólo que encontró un punto que cumple aproximadamente las condiciones KKT. Puede ser un mínimo local que no es global, y conviene repetir desde varios puntos iniciales.']]
+});
+Object.assign(TI.corr, { plan: 'Bradley, Hax y Magnanti, sección 1.3 y capítulo 5', cien: 'Bradley, Hax y Magnanti, sección 3.7', turnos: 'BT, sección 1.2', lagrange: 'BV, sección 5.5.3', cartera: 'BV, sección 4.4.1' });
+TI.biblio.libros.push(
+  { t: 'Applied Mathematical Programming', a: 'S. Bradley, A. Hax y T. Magnanti, Addison-Wesley, 1977', d: 'Figura en la bibliografía complementaria del programa. Es el más orientado a formular modelos y a leer un análisis de sensibilidad, con muchos casos de empresas.', u: '<a href="https://web.mit.edu/15.053/www/AMP.htm">Texto completo en el sitio del curso 15.053 del MIT</a>' },
+  { t: 'Gurobi Optimizer', a: 'Documentación oficial', d: 'Referencia de los atributos y parámetros que aparecen en los ejemplos de las semanas 1, 7, 10 y 16. La instalación con pip incluye una licencia limitada, y la licencia académica es gratuita.', u: '<a href="https://pypi.org/project/gurobipy/">Paquete gurobipy</a>' });
+TI.teo[4] = TI.teo[4].replace('Si entra la variable de costo reducido más negativo y', 'Si entra la variable de costo reducido más negativo, que se llama *regla de Dantzig*, y');
+</script>
 <script>// Ayudas para dibujar en SVG y para crear controles. Sin bibliotecas externas.
 const G = (() => {
   const NS = 'http://www.w3.org/2000/svg', esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -6164,7 +6586,7 @@ const Teoria = (() => {
     const eqs = B => B.forEach(b => { if (b.k === 'ec' && b.lab) { b.num = `${n}.${++cn.ec}`; EC[b.lab] = { n, num: b.num, sec: sec.i, t: b.t }; } });
     for (let i = 0; i < L.length; i++) { let m; if ((m = L[i].match(/^# (.+)$/))) { suelta(); sec = { t: m[1], i: S.length + 1, bl: [], ini: i }; S.push(sec); }
       else if ((m = L[i].match(/^:::(\w+)(?:\[(\w+)\])?\s*(.*)$/))) { suelta(); const D = []; while (L[++i].trim() !== ':::') D.push(L[i]); const b = { k: m[1], lab: m[2], nom: m[3].trim() };
-        if (b.k === 'chk') { b.p = D[0]; b.o = D.filter(l => /^[*-] /.test(l)).map(l => [l[0] === '*', l.slice(2)]); b.e = D.find(l => l[0] === '>').slice(2); } else b.bl = cuerpo(D);
+        if (b.k === 'chk') { b.p = D[0]; b.o = D.filter(l => /^[*-] /.test(l)).map(l => [l[0] === '*', l.slice(2)]); b.e = D.find(l => l[0] === '>').slice(2); } else if (b.k === 'cod') b.cod = D.join('\n'); else b.bl = cuerpo(D);
         if (b.k === 'ar') { b.ida = `ar-${n}-${AR.length}`; AR.push({ n, sec: sec.i, tema: b.lab, b }); }
         if (TIP[b.k]) { const c = b.k === 'lab' ? 'lab' : b.k === 'fig' ? 'fig' : 'res'; b.num = `${n}.${++cn[c]}`; const r = b.lab; if (r) { if (REF[r]) console.error('etiqueta repetida', r); REF[r] = { n, tipo: TIP[b.k], num: b.num, sec: sec.i, b }; } } sec.bl.push(b); }
       else suel.push(L[i]); } suelta();
@@ -6181,7 +6603,7 @@ const Teoria = (() => {
   // El signo de término va en la última línea si es texto, o debajo si termina en una ecuación
   const finDem = B => { const h = varios(B), q = '<span class="qed" role="img" aria-label="Fin de la demostración">□</span>', k = B[B.length - 1].k; return k === 'p' ? h.replace(/<\/p>$/, ` ${q}</p>`) : h + `<p class="qedl">${q}</p>`; };
   function pinta(b, i, bl) {
-    if (!b.bl && b.k !== 'chk') return bloque(b); const id = b.lab ? ` id="r-${b.lab}"` : '', cab = `<b class="tit">${TIP[b.k]} ${b.num}</b>${b.nom ? ` <span class="nom">(${T(b.nom)})</span>` : ''}`;
+    if (b.k === 'cod') return `<figure class="progr">${b.nom ? `<figcaption>${T(b.nom)}</figcaption>` : ''}<pre tabindex="0"><code>${esc(b.cod)}</code></pre></figure>`; if (!b.bl && b.k !== 'chk') return bloque(b); const id = b.lab ? ` id="r-${b.lab}"` : '', cab = `<b class="tit">${TIP[b.k]} ${b.num}</b>${b.nom ? ` <span class="nom">(${T(b.nom)})</span>` : ''}`;
     if (b.k === 'dem') { const p = PRAC[bl[i - 1]?.lab]; return `<details class="dem" open><summary>Demostración</summary>${finDem(b.bl)}${p ? `<p class="prac">${p.map((d, k) => `<a href="#derivaciones-${d}">Reconstruir esta demostración${p.length > 1 ? `, parte ${k + 1}` : ''}</a>`).join(' ')}</p>` : ''}</details>`; }
     if (b.k === 'ar') return `<aside class="ar" id="${b.ida}"><h4><span>${esc(TI.temas.find(q => q[0] === b.lab)?.[3] || '')}</span> ${T(b.nom)}</h4>${varios(b.bl)}</aside>`;
     if (b.k === 'sol') return `<details class="soluc"><summary>Solución</summary>${varios(b.bl)}</details>`;
@@ -6287,7 +6709,7 @@ En menos de 220 palabras, indica primero si el argumento es correcto, incompleto
   const nodo = (h, c = '') => { const d = document.createElement('div'); d.className = c; d.innerHTML = h; return d; };
   const baraja = l => { l = l.slice(); for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1));[l[i], l[j]] = [l[j], l[i]]; } return l; };
 
-  const NS = 16, EST = [['recordar', 'Repaso', 15], ['teoria', 'Teoría', 140], ['derivar', 'Demostraciones', 60], ['practicar', 'Problemas', 90], ['programar', 'Código', 35], ['explicar', 'Síntesis', 20]], NE = EST.length;
+  const NS = 16, EST = [['recordar', 'Repaso', 15], ['teoria', 'Teoría', 140], ['derivar', 'Demostraciones', 60], ['practicar', 'Problemas', 90], ['programar', 'Código', 35], ['explicar', 'Síntesis', 20]], NE = EST.length, MIN = (n, e) => TI.sem[n].min?.[e[0]] ?? e[2]; // algunas semanas reparten las 6 horas de otra manera
   const NIV = ['Demostración', 'Completar', 'Ordenar', 'Reconstruir'], hecha = (n, e) => !!E.D.avance[`d${n}-${e}`]?.h, cuantas = n => EST.filter(e => hecha(n, e[0])).length;
   const marca = (n, e, h = true) => { if (hecha(n, e) !== h) E.guardar('avance', `d${n}-${e}`, { h }); };
   const actual = () => { for (let n = 1; n <= NS; n++) if (cuantas(n) < NE) return n; return NS; };
@@ -6467,7 +6889,7 @@ En menos de 220 palabras, indica primero si el argumento es correcto, incompleto
     },
     explicar(c, d) { c.append(nodo('<h2>Síntesis</h2><p>Redacte la respuesta sin consultar el texto, con terminología precisa e indicando las hipótesis. Después se compara con las ideas esperadas y con una respuesta modelo.</p>')); d.explica.forEach(x => explicar(c, x, () => { marca(d.n, 'explicar'); })); }
   };
-  function sigue(c, d, e) { if ($('.sigue', c)) return; const q = EST.find(x => x[0] === e); c.append(nodo(`<a class="boton pri" href="#semana-${d.n}-${e}">Continuar con ${q[1].toLowerCase()}, ${q[2]} min</a>`, 'sigue')); }
+  function sigue(c, d, e) { if ($('.sigue', c)) return; const q = EST.find(x => x[0] === e); c.append(nodo(`<a class="boton pri" href="#semana-${d.n}-${e}">Continuar con ${q[1].toLowerCase()}, ${MIN(d.n, q)} min</a>`, 'sigue')); }
   let limpia = []; function alCambiar(el, doc, f) { limpia.push([el, doc, f]); }
   E.al(q => { limpia = limpia.filter(([el]) => el.isConnected); limpia.forEach(([el, doc, f]) => { if (doc === q) f(); }); pend(); });
   const pend = () => { const n = vencidas().length, p = $('#pend'); p.hidden = !n; p.textContent = n; };
@@ -6496,13 +6918,13 @@ En menos de 220 palabras, indica primero si el argumento es correcto, incompleto
     },
     inicio() {
       const a = actual(), da = D[a], sg = EST.find(e => !hecha(a, e[0])) || EST[0]; let tot = 0; for (let n = 1; n <= NS; n++) tot += cuantas(n);
-      cuerpo.innerHTML = `<section class="banda hoy"><div><h2>Semana ${a}. ${esc(da.titulo)}</h2><p>${T(da.meta)}</p></div><div class="fila"><a class="boton pri" href="#semana-${a}-${sg[0]}">${tot ? 'Continuar con' : 'Comenzar con'} ${a === 1 && sg[0] === 'recordar' ? 'prerrequisitos' : sg[1].toLowerCase()}, ${sg[2]} min</a><a class="boton" href="#repaso">Repasar tarjetas</a></div></section>
+      cuerpo.innerHTML = `<section class="banda hoy"><div><h2>Semana ${a}. ${esc(da.titulo)}</h2><p>${T(da.meta)}</p></div><div class="fila"><a class="boton pri" href="#semana-${a}-${sg[0]}">${tot ? 'Continuar con' : 'Comenzar con'} ${a === 1 && sg[0] === 'recordar' ? 'prerrequisitos' : sg[1].toLowerCase()}, ${MIN(a, sg)} min</a><a class="boton" href="#repaso">Repasar tarjetas</a></div></section>
       <section class="banda campo"><h2>Programa de 16 semanas</h2><p class="ini"><label for="ini">Lunes de la primera semana de clases</label> <input type="date" id="ini" value="${esc(E.D.avance.ini?.f || '')}"></p>${PARTES.map(([p, q, t]) => `<h3 class="parte">${t}</h3><ol class="prog">${Object.values(D).filter(d => d.n >= p && d.n <= q).map(d => `<li><a href="#semana-${d.n}"><b class="num">${d.n}</b><span class="tit">${esc(d.titulo)}${fecha(d.n) ? ` <small>${fecha(d.n)}</small>` : ''}</span><span class="segm" aria-label="${cuantas(d.n)} de ${NE} estaciones">${EST.map(e => `<i class="${hecha(d.n, e[0]) ? 'on' : ''}"></i>`).join('')}</span></a><ul>${Teoria.titulos(d.n).map(t => `<li>${T(t)}</li>`).join('')}<li class="prg">Programa ${esc(d.prog)}</li>${TI.sim[d.n] ? `<li><a class="lsim" href="#simulacros-${d.n}">${esc(TI.sim[d.n].t)}</a></li>` : ''}</ul></li>`).join('')}</ol>`).join('')}</section>
       <section class="banda"><h2>Tres sesiones de 2 horas por semana</h2><table class="ruta"><tbody>
       <tr><th scope="row">Sesión 1</th><td class="min">15 + 105 min</td><td>Repaso con tarjetas y primera parte de la teoría, con lápiz y papel al lado</td></tr>
       <tr><th scope="row">Sesión 2</th><td class="min">35 + 60 + 25 min</td><td>Final de la teoría, reconstrucción de las demostraciones principales y primer problema</td></tr>
       <tr><th scope="row">Sesión 3</th><td class="min">65 + 35 + 20 min</td><td>Problemas prioritarios de los libros, programa en Python y síntesis escrita</td></tr></tbody></table>
-      <p>En las semanas con simulacro (6, 10, 14 y 16) este ocupa la sesión 3 y los problemas quedan como repaso.</p><p class="nota" id="donde"></p></section>`;
+      <p>Es la distribución habitual. Las semanas con más teoría dedican menos tiempo a las demás estaciones, y el total es siempre de 6 horas. En las semanas con simulacro (6, 10, 14 y 16) este ocupa la sesión 3 y los problemas quedan como repaso.</p><p class="nota" id="donde"></p></section>`;
       $('#ini').onchange = ev => { E.guardar('avance', 'ini', { f: ev.target.value }); };
       const p = $('#donde'), S = 'El avance se guarda sólo en este dispositivo.'; p.textContent = S; SINRED.lista.then(v => { if (v && p.isConnected) p.textContent = S + ' La aplicación ya está disponible sin conexión.'; });
       const ins = nodo('<div><h2 class="sep">Instalación</h2><p>La aplicación instalada abre con su propio ícono y en su propia ventana, con o sin conexión.</p><div class="fila"></div></div>'), vi = () => { ins.hidden = !SINRED.oferta; }; p.parentNode.append(ins); vi(); SINRED.avisa = vi;
@@ -6514,7 +6936,7 @@ En menos de 220 palabras, indica primero si el argumento es correcto, incompleto
     },
     semana(n, est) {
       const d = D[n]; cuerpo.dataset.sem = n; if (!est) est = (EST.find(e => !hecha(n, e[0])) || EST[0])[0];
-      cuerpo.innerHTML = `<section class="cab banda"><p class="cual">Semana ${n} de ${NS}</p><h1>${esc(d.titulo)}</h1><p>${T(d.meta)}</p></section><nav class="est scroll" aria-label="Estaciones de la semana">${EST.map(e => `<a href="#semana-${n}-${e[0]}" data-e="${e[0]}" ${e[0] === est ? 'aria-current="step"' : ''}>${e[1]}<small>${e[2]} min</small></a>`).join('')}</nav><section class="banda estacion ${est === 'teoria' ? 'leccion' : ''}"></section><section class="banda pie"><button type="button" id="hecha"></button><div class="fila">${n > 1 ? `<a class="boton" href="#semana-${n - 1}">Semana ${n - 1}</a>` : ''}${n < NS ? `<a class="boton" href="#semana-${n + 1}">Semana ${n + 1}</a>` : ''}</div></section>`;
+      cuerpo.innerHTML = `<section class="cab banda"><p class="cual">Semana ${n} de ${NS}</p><h1>${esc(d.titulo)}</h1><p>${T(d.meta)}</p></section><nav class="est scroll" aria-label="Estaciones de la semana">${EST.map(e => `<a href="#semana-${n}-${e[0]}" data-e="${e[0]}" ${e[0] === est ? 'aria-current="step"' : ''}>${e[1]}<small>${MIN(n, e)} min</small></a>`).join('')}</nav><section class="banda estacion ${est === 'teoria' ? 'leccion' : ''}"></section><section class="banda pie"><button type="button" id="hecha"></button><div class="fila">${n > 1 ? `<a class="boton" href="#semana-${n - 1}">Semana ${n - 1}</a>` : ''}${n < NS ? `<a class="boton" href="#semana-${n + 1}">Semana ${n + 1}</a>` : ''}</div></section>`;
       const c = $('.estacion', cuerpo), b = $('#hecha'), pinta = () => { b.textContent = hecha(n, est) ? 'Estación completada. Desmarcar' : 'Marcar esta estación como completada'; b.hidden = est === 'teoria' && !hecha(n, est); $$('.est a', cuerpo).forEach(a => a.classList.toggle('ya', hecha(n, a.dataset.e))); }; b.onclick = () => marca(n, est, !hecha(n, est)); ES[est](c, d); pinta(); alCambiar(c, 'avance', pinta);
       const cur = $('.est [aria-current]', cuerpo), nv = $('.est', cuerpo); nv.scrollLeft = cur.offsetLeft - 16;
     },
