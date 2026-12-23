@@ -18,4 +18,4 @@ Material de estudio interactivo, separado en cursos universitarios e idiomas.
 |---|---|---|
 | Italiano, de cero a B1 | `idiomas/italiano` | [Abrir el curso](https://tomasferrada639.github.io/estudio/idiomas/italiano/) |
 
-Cada curso se puede instalar desde el navegador y funciona sin conexión después de abrirlo una vez con internet. En italiano, el audio de cada estación queda guardado al escucharlo, o se puede bajar completo desde la Libreta.
+Cada curso se puede instalar desde el navegador y funciona sin conexión después de abrirlo una vez con internet. En italiano, el audio de cada estación queda guardado al escucharlo, o se puede bajar completo desde la Libreta. El evaluador de pronunciación es opcional, se baja desde la parte Hablar de cualquier estación (144 MB) y después corre dentro del equipo.
