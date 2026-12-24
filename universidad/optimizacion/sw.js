@@ -1,5 +1,5 @@
 // Guarda la aplicación completa en el dispositivo y la abre desde ahí. Si hay red, busca una versión nueva para la próxima vez
-const V = 'optimizacion-185e8c4d50', B = ['./', 'manifest.webmanifest', 'icono-180.png', 'icono-192.png', 'icono-512.png'];
+const V = 'optimizacion-f7a6c59e1f', B = ['./', 'manifest.webmanifest', 'icono-180.png', 'icono-192.png', 'icono-512.png'];
 addEventListener('install', e => e.waitUntil(caches.open(V).then(c => c.addAll(B.map(u => new Request(u, { cache: 'reload' })))).then(() => skipWaiting())));
 addEventListener('activate', e => e.waitUntil(caches.keys().then(l => Promise.all(l.filter(k => k !== V && k.startsWith('optimizacion-')).map(k => caches.delete(k)))).then(() => clients.claim())));
 addEventListener('fetch', e => {

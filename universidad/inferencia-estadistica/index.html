@@ -186,6 +186,10 @@ h1,h2,h3,h4,button,.boton,.barra,.est,.segm,.meta,.mandos,.lect,.graf,.rot b,.ns
 .progr{margin:1.2em 0 1.4em}.progr figcaption{font-size:15.5px;line-height:1.5;color:var(--suave);margin:0 0 7px}
 .progr pre{background:light-dark(#f4f5f9,#14172b);border:1px solid var(--linea);border-radius:9px;padding:13px 15px;margin:0;overflow-x:auto;white-space:pre;tab-size:4;font:14px/1.55 var(--mono);color:var(--tinta)}
 @media (max-width:560px){.progr pre{font-size:12.5px;padding:12px}}
+
+.campo .sims a{background:var(--fondo)}.mezcla .fila label{margin:0}.mezcla select{width:auto;min-width:84px}
+.tarea .crit{max-width:780px;font-size:17.5px}.tarea .crit li{display:grid;grid-template-columns:56px 1fr;gap:10px}.tarea .crit li>b{white-space:nowrap}
+.prog{background:light-dark(#f3f5fc,#12162e);border-radius:9px;padding:14px 16px;overflow-x:auto;font:14px/1.5 ui-monospace,Menlo,Consolas,monospace;max-width:100%;white-space:pre;margin:14px 0}
 </style>
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#190a13" media="(prefers-color-scheme:dark)">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icono-192.png"><link rel="apple-touch-icon" href="icono-180.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Inferencia">
@@ -6362,7 +6366,7 @@ const Teoria = (() => {
   function cuerpo(L) { // líneas a bloques simples
     const o = []; let lista = null; for (const l0 of L) { const l = l0.trim(); let m; if (!l) { lista = null; continue; }
       if ((m = l.match(/^\$\$(.+)\$\$\s*(?:\{([\w]+)\})?$/))) { lista = null; o.push({ k: 'ec', t: m[1].trim(), lab: m[2] }); }
-      else if ((m = l.match(/^(-|\d+\.)\s+(.*)$/))) { const ord = m[1] !== '-'; if (!lista || lista.ord !== ord) { lista = { k: 'li', ord, it: [] }; o.push(lista); } lista.it.push(m[2]); }
+      else if ((m = l.match(/^(-|\d+\.)\s+(.*)$/))) { const ord = m[1] !== '-'; if (!lista || lista.ord !== ord) { lista = { k: 'li', ord, n0: parseInt(m[1]) || 1, it: [] }; o.push(lista); } lista.it.push(m[2]); }
       else { lista = null; o.push({ k: 'p', t: l }); } } return o;
   }
   function cap(n, tx) {
@@ -6382,7 +6386,7 @@ const Teoria = (() => {
       .replace(/@eq:(\w+)/g, (q, l) => EC[l] ? `<a class="ref" href="#" data-e="${l}">(${EC[l].num})</a>` : `<mark>${q}</mark>`).replace(/@(\w+)/g, (q, l) => REF[l] ? `<a class="ref" href="#" data-r="${l}">${REF[l].tipo} ${REF[l].num}</a>` : `<mark>${q}</mark>`);
     return s.replace(/\u0001(\d+)\u0002/g, (_, i) => M[i]);
   }
-  const bloque = b => b.k === 'ec' ? `<div class="ec"${b.lab ? ` id="e-${b.lab}"` : ''}><div class="f">${K(b.t, 1)}</div>${b.num ? `<span class="nume">(${b.num})</span>` : ''}</div>` : b.k === 'li' ? `<${b.ord ? 'ol' : 'ul'}>${b.it.map(t => `<li>${T(t)}</li>`).join('')}</${b.ord ? 'ol' : 'ul'}>` : `<p>${T(b.t)}</p>`;
+  const bloque = b => b.k === 'ec' ? `<div class="ec"${b.lab ? ` id="e-${b.lab}"` : ''}><div class="f">${K(b.t, 1)}</div>${b.num ? `<span class="nume">(${b.num})</span>` : ''}</div>` : b.k === 'li' ? `<${b.ord ? `ol start="${b.n0}"` : 'ul'}>${b.it.map(t => `<li>${T(t)}</li>`).join('')}</${b.ord ? 'ol' : 'ul'}>` : `<p>${T(b.t)}</p>`;
   const varios = B => B.map(bloque).join('');
   // El signo de término va en la última línea si es texto, o debajo si termina en una ecuación
   const finDem = B => { const h = varios(B), q = '<span class="qed" role="img" aria-label="Fin de la demostración">□</span>', k = B[B.length - 1].k; return k === 'p' ? h.replace(/<\/p>$/, ` ${q}</p>`) : h + `<p class="qedl">${q}</p>`; };
@@ -6679,6 +6683,24 @@ En menos de 220 palabras, indica primero si el argumento es correcto, incompleto
   E.al(q => { limpia = limpia.filter(([el]) => el.isConnected); limpia.forEach(([el, doc, f]) => { if (doc === q) f(); }); pend(); });
   const pend = () => { const n = vencidas().length, p = $('#pend'); p.hidden = !n; p.textContent = n; };
 
+  // ---------- Práctica mezclada. Problemas de semanas ya cursadas, sin decir de cuál es cada uno
+  function mezcla(c) {
+    const vistas = Object.keys(D).map(Number).filter(n => hecha(n, 'practicar') || hecha(n, 'teoria')), tope = Math.max(2, ...vistas);
+    c.innerHTML = `<h2>Práctica mezclada</h2><p>En una prueba los problemas no vienen ordenados por semana, y parte de la dificultad es reconocer qué herramienta usar. Aquí se sacan tres problemas de semanas distintas y no se indica de dónde vienen hasta ver la solución. Antes de escribir, anote en una línea qué idea piensa usar.</p><div class="fila"><label for="mz-tope">Contenido hasta la semana</label><select id="mz-tope">${Object.keys(D).map(n => +n).filter(n => n > 1).map(n => `<option value="${n}" ${n === tope ? 'selected' : ''}>${n}</option>`).join('')}</select></div><div class="fila"></div><div class="mz"></div>`;
+    const z = $('.mz', c), f = $$('.fila', c)[1];
+    const saca = () => {
+      const h = +$('#mz-tope', c).value, base = todos().filter(q => q.n <= h && q.x.niv !== 'b'), nuevos = base.filter(q => E.D.guia[q.id]?.e !== 'solo'), l = [];
+      for (const otra of [true, false]) for (const q of [...baraja(nuevos), ...baraja(base)]) { if (l.length === 3) break; if (l.some(p => p.id === q.id || (otra && p.n === q.n))) continue; l.push(q); }
+      z.innerHTML = ''; baraja(l).forEach((q, k) => {
+        const art = problema(z, q.x, q.n, q.x.id ? 0 : +q.id.split('-').pop() - 1), m = $('.meta', art), cab = nodo(`<b>Problema ${k + 1}</b><span class="niv n-${q.x.niv}">${NG[q.x.niv]}</span>`, 'meta'), np = $('.notap', art);
+        m.hidden = true; if (np) np.hidden = true; m.before(cab);
+        art.addEventListener('click', () => { if ($('.solg', art).hidden || !cab.isConnected) return; cab.remove(); m.hidden = false; if (np) np.hidden = false; m.append(nodo(`<a href="#semana-${q.n}-practicar" data-ir="${q.id}">Semana ${q.n}</a>`)); });
+      });
+      z.scrollIntoView({ block: 'start', behavior: 'smooth' }); b.textContent = 'Sacar otros tres problemas';
+    };
+    const b = G.boton(f, 'Sacar tres problemas', saca, 'pri');
+  }
+
   // ---------- Vistas
   const lim = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
   const fecha = n => { const v = E.D.avance.ini?.f; if (!v) return ''; const [a, m, q] = v.split('-').map(Number), t = new Date(a, m - 1, q + 7 * (n - 1)); return t.toLocaleDateString('es-CL', { day: 'numeric', month: 'short' }); };
@@ -6728,7 +6750,7 @@ En menos de 220 palabras, indica primero si el argumento es correcto, incompleto
       const cur = $('.est [aria-current]', cuerpo), nv = $('.est', cuerpo); nv.scrollLeft = cur.offsetLeft - 16;
     },
     repaso() {
-      cuerpo.innerHTML = '<section class="banda"><h1>Repaso</h1><p>Tarjetas pendientes de todas las semanas cursadas, con intervalos de 1, 3, 7, 16 y 35 días según el resultado.</p><div class="z"></div></section><section class="banda campo"><h2>Ejercicios por repetir</h2><div class="p"></div></section>'; sesion($('.z', cuerpo), vencidas());
+      cuerpo.innerHTML = '<section class="banda"><h1>Repaso</h1><p>Tarjetas pendientes de todas las semanas cursadas, con intervalos de 1, 3, 7, 16 y 35 días según el resultado.</p><div class="z"></div></section><section class="banda campo"><h2>Ejercicios por repetir</h2><div class="p"></div></section><section class="banda mezcla"></section>'; mezcla($('.mezcla', cuerpo)); sesion($('.z', cuerpo), vencidas());
       const l = todos().filter(q => E.D.guia[q.id] && E.D.guia[q.id].e !== 'solo');
       $('.p', cuerpo).innerHTML = l.length ? `<ul class="lrep">${l.map(q => `<li><a href="#semana-${q.n}-practicar" data-ir="${q.id}">${esc(q.t)}</a> <span>${E.D.guia[q.id].e === 'pista' ? 'resuelto con indicaciones' : 'por repetir'}, semana ${q.n}</span></li>`).join('')}</ul>` : '<p>Aquí aparecerán los problemas que registre como resueltos con indicaciones o por repetir.</p>';
     },
