@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<title>Laboratorio Matemático</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Laboratorio de razonamiento sobre el curso de Optimización. Funciona sin conexión.">
+<meta name="theme-color" content="#083d3b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Laboratorio">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="recursos/icono-192.png">
+<link rel="apple-touch-icon" href="recursos/icono-180.png">
+<link rel="preload" href="recursos/letra/hanken-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="recursos/katex/katex.min.css">
+<link rel="stylesheet" href="vista/estilo.css">
+<script>try { const t = localStorage.getItem('lab-tema'); if (t) document.documentElement.dataset.tema = t; } catch {}</script>
+<script defer src="recursos/katex/katex.min.js"></script>
+<script type="module" src="vista/app.js"></script>
+</head>
+<body>
+<nav id="riel" aria-label="Instrumentos"></nav>
+<header id="barra"></header>
+<main id="mesa" tabindex="-1"><div class="espera" role="status"><i></i><p>Preparando el grafo del curso</p></div></main>
+<aside id="ficha" aria-label="Detalle" hidden></aside>
+<div id="velo" hidden></div>
+<div id="hoja" role="dialog" aria-modal="true" hidden></div>
+<div id="avisos" aria-live="polite"></div>
+<noscript>Esta aplicación necesita JavaScript.</noscript>
+</body>
+</html>

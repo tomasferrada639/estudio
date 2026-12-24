@@ -1,0 +1,5 @@
+// Escribe lista.js con los archivos que se guardan para usar la aplicación sin conexión. Ejecutar después de cada cambio.
+import fs from 'node:fs'; import path from 'node:path'; import crypto from 'node:crypto';
+const R = new URL('..', import.meta.url).pathname, L = []; const anda = d => { for (const f of fs.readdirSync(path.join(R, d))) { const p = path.posix.join(d, f); if (fs.statSync(path.join(R, p)).isDirectory()) anda(p); else L.push(p); } };
+['nucleo', 'vista', 'saber', 'recursos'].forEach(anda); const S = ['index.html', 'manifest.webmanifest', ...L.filter(f => !f.startsWith('recursos/wllama/') && !/LICENCIA/.test(f))].sort(); const h = crypto.createHash('sha256'); for (const f of [...S, 'sw.js']) h.update(f).update(fs.readFileSync(path.join(R, f)));
+fs.writeFileSync(path.join(R, 'lista.js'), `// Generado por herramientas/lista.mjs\nself.VERSION = '${h.digest('hex').slice(0, 12)}';\nself.LISTA = ${JSON.stringify(S, null, 0)};\n`); console.log(S.length, 'archivos,', Math.round(S.reduce((s, f) => s + fs.statSync(path.join(R, f)).size, 0) / 1024), 'KB');

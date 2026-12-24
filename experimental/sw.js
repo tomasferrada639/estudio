@@ -1,0 +1,13 @@
+// Trabajador de servicio propio del laboratorio. Su alcance es sólo esta carpeta y no toca las otras aplicaciones del repositorio.
+importScripts('lista.js'); // define self.VERSION y self.LISTA, generados por herramientas/lista.mjs
+const CAJA = 'laboratorio-' + self.VERSION, PESADOS = 'laboratorio-inferencia', BASE = new URL('./', self.location).href;
+// Estas cabeceras permiten usar varios hilos al modelo local. GitHub Pages no las envía, por eso se agregan aquí
+const aisla = r => { if (!r || r.status === 0 || r.type === 'opaque') return r; const h = new Headers(r.headers); h.set('Cross-Origin-Opener-Policy', 'same-origin'); h.set('Cross-Origin-Embedder-Policy', 'require-corp'); h.set('Cross-Origin-Resource-Policy', 'same-origin'); return new Response(r.body, { status: r.status, statusText: r.statusText, headers: h }); };
+self.addEventListener('install', e => e.waitUntil((async () => { const c = await caches.open(CAJA); await Promise.all(self.LISTA.map(async u => { const r = await fetch(new URL(u, BASE), { cache: 'reload' }); if (!r.ok) throw Error(u + ' ' + r.status); await c.put(new URL(u, BASE).href, r); })); if (!self.registration.active) await self.skipWaiting(); })()));
+self.addEventListener('activate', e => e.waitUntil((async () => { for (const k of await caches.keys()) if (k.startsWith('laboratorio-') && k !== CAJA && k !== PESADOS) await caches.delete(k); await self.clients.claim(); await informa(); })()));
+async function completo() { const c = await caches.open(CAJA), k = new Set((await c.keys()).map(r => r.url)); return self.LISTA.every(u => k.has(new URL(u, BASE).href)); }
+async function informa(a) { const m = { tipo: 'listo', completo: await completo(), version: self.VERSION }; for (const w of a ? [a] : await self.clients.matchAll({ includeUncontrolled: true })) w.postMessage(m); }
+self.addEventListener('message', e => { if (e.data?.tipo === 'estado') e.waitUntil(informa(e.source)); if (e.data?.tipo === 'activa') self.skipWaiting(); });
+self.addEventListener('fetch', e => { const r = e.request, u = new URL(r.url); if (r.method !== 'GET' || !u.href.startsWith(BASE)) return; e.respondWith((async () => {
+  const c = await caches.open(CAJA); if (r.mode === 'navigate') { const g = await c.match(new URL('index.html', BASE).href); return g ? aisla(g) : aisla(await fetch(r)); }
+  u.search = ''; u.hash = ''; const g = await c.match(u.href); if (g) return aisla(g); const pesado = u.pathname.includes('/recursos/wllama/'), d = pesado && await caches.open(PESADOS), h = d && await d.match(u.href); if (h) return aisla(h); const n = await fetch(r); if (pesado && n.ok) await d.put(u.href, n.clone()); return aisla(n); })()); });

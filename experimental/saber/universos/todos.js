@@ -1,0 +1,2 @@
+import existencia from './existencia.js'; import lineal from './lineal.js'; import kkt from './kkt.js'; import separacion from './separacion.js'; import punto from './punto.js'; import gradiente from './gradiente.js'; import newton from './newton.js'; import simplex from './simplex.js'; import flujo from './flujo.js'; import ruta from './ruta.js';
+export default { existencia, punto, separacion, lineal, simplex, flujo, ruta, kkt, gradiente, newton };
